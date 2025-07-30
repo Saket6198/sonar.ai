@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +8,53 @@ import { Label } from "@/components/ui/label";
 import { FaApple, FaPaypal } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function SignupForm() {
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: ""
+    });
+    const [isLoading, setIsLoading] = useState(false);
+    const router = useRouter();
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData(prev => ({
+            ...prev,
+            [e.target.name]: e.target.value
+        }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsLoading(true);
+
+        try {
+            const response = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(formData),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                toast.success("Account created successfully! Please log in.");
+                router.push("/login");
+            } else {
+                toast.error(data.error || "Something went wrong");
+            }
+        } catch (error) {
+            toast.error("Network error. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
     return (
         <div className="font-[Inter] flex items-center justify-center p-4">
             <Card className="w-full rounded-2xl shadow-lg w-[400px]">
@@ -19,15 +64,18 @@ export default function SignupForm() {
                         <p>Create your account to get started</p>
                     </div>
                     {/* Signup Form */}
-                    <form className="space-y-4">
+                    <form className="space-y-4" onSubmit={handleSubmit}>
                         <div className="space-y-1">
                             <Label htmlFor="fullName">Full Name</Label>
                             <Input
                                 id="fullName"
-                                name="fullName"
+                                name="name"
                                 type="text"
                                 placeholder="Enter your full name"
                                 autoComplete="name"
+                                value={formData.name}
+                                onChange={handleInputChange}
+                                required
                             />
                         </div>
                         <div className="space-y-1">
@@ -38,6 +86,9 @@ export default function SignupForm() {
                                 type="email"
                                 placeholder="Enter your email"
                                 autoComplete="email"
+                                value={formData.email}
+                                onChange={handleInputChange}
+                                required
                             />
                         </div>
                         <div className="space-y-1">
@@ -48,6 +99,9 @@ export default function SignupForm() {
                                 type="password"
                                 placeholder="Enter your password"
                                 autoComplete="new-password"
+                                value={formData.password}
+                                onChange={handleInputChange}
+                                required
                             />
                         </div>
                         <div className="space-y-1">
@@ -58,10 +112,13 @@ export default function SignupForm() {
                                 type="password"
                                 placeholder="Confirm your password"
                                 autoComplete="new-password"
+                                value={formData.confirmPassword}
+                                onChange={handleInputChange}
+                                required
                             />
                         </div>
-                        <Button className="w-full" size="lg" type="submit">
-                            Sign Up
+                        <Button className="w-full" size="lg" type="submit" disabled={isLoading}>
+                            {isLoading ? "Creating Account..." : "Sign Up"}
                         </Button>
                     </form>
 
