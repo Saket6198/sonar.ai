@@ -1,6 +1,20 @@
-import { auth, signOut } from "@/lib/auth"
+import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
-import { Button } from "@/components/ui/button"
+import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
+import { DashboardStats, RecentActivity } from "@/components/dashboard/dashboard-stats"
+import { CustomerTable } from "@/components/dashboard/customer-table"
+import { CallScheduler } from "@/components/dashboard/call-scheduler"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { 
+  LayoutDashboard, 
+  Users, 
+  Calendar, 
+  BarChart3,
+  TrendingUp,
+  Activity,
+  Mic
+} from "lucide-react"
 
 export default async function Dashboard() {
   const session = await auth()
@@ -9,83 +23,145 @@ export default async function Dashboard() {
     redirect("/login")
   }
 
+  // Sample data - in a real app, this would come from your database
+  const dashboardStats = {
+    totalCustomers: 1247,
+    activeCalls: 8,
+    scheduledCalls: 23,
+    callSuccess: 87,
+    avgCallDuration: "4:32",
+    aiPerformance: 94,
+    monthlyGrowth: 12.5,
+    todayCalls: 45
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-              <p className="text-gray-600">Welcome back, {session.user?.name || session.user?.email}!</p>
-              <div className="mt-2">
-                <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
-                  session.user?.role === 'admin' 
-                    ? 'bg-red-100 text-red-800' 
-                    : 'bg-green-100 text-green-800'
-                }`}>
-                  {session.user?.role?.toUpperCase() || 'USER'}
-                </span>
-              </div>
-            </div>
-            <form
-              action={async () => {
-                "use server"
-                await signOut({ redirectTo: "/login" })
-              }}
-            >
-              <Button type="submit" variant="outline">
-                Sign Out
-              </Button>
-            </form>
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Welcome Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Welcome back, {session.user?.name}!</h1>
+            <p className="text-muted-foreground">
+              Here's what's happening with your voice AI system today.
+            </p>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-blue-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-blue-900 mb-2">User Info</h3>
-              <p><strong>Name:</strong> {session.user?.name || "Not provided"}</p>
-              <p><strong>Email:</strong> {session.user?.email}</p>
-              <p><strong>Role:</strong> {session.user?.role || "user"}</p>
-              <p><strong>Access Level:</strong> {session.user?.role === 'admin' ? 'Full Access' : 'Standard Access'}</p>
-            </div>
-            
-            <div className="bg-green-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-green-900 mb-2">Quick Stats</h3>
-              <p>Session Active</p>
-              <p>Authentication: NextAuth.js</p>
-              <p>Database: MongoDB</p>
-            </div>
-            
-            <div className="bg-purple-50 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-purple-900 mb-2">Actions</h3>
-              <p>• View Profile</p>
-              <p>• Settings</p>
-              <p>• Analytics</p>
-              {session.user?.role === 'admin' && (
-                <>
-                  <p>• User Management</p>
-                  <p>• System Settings</p>
-                  <p>• Admin Panel</p>
-                </>
-              )}
-            </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Activity className="h-4 w-4 text-green-500" />
+            <span>AI System Online</span>
           </div>
-          
-          {session.user?.role === 'admin' && (
-            <div className="mt-6 bg-red-50 border border-red-200 p-6 rounded-lg">
-              <h3 className="text-lg font-semibold text-red-900 mb-2">⚠️ Admin Features</h3>
-              <p className="text-red-700 mb-4">You have administrator privileges. Use these features carefully.</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="text-red-700 border-red-300 hover:bg-red-100">
-                  Manage Users
-                </Button>
-                <Button variant="outline" className="text-red-700 border-red-300 hover:bg-red-100">
-                  System Configuration
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
+
+        {/* Dashboard Stats */}
+        <DashboardStats stats={dashboardStats} />
+
+        {/* Main Content Tabs */}
+        <Tabs defaultValue="overview" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview" className="gap-2">
+              <LayoutDashboard className="h-4 w-4" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="customers" className="gap-2">
+              <Users className="h-4 w-4" />
+              Customers
+            </TabsTrigger>
+            <TabsTrigger value="calls" className="gap-2">
+              <Calendar className="h-4 w-4" />
+              Call Schedule
+            </TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <RecentActivity />
+              </div>
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Mic className="h-5 w-5" />
+                      Voice AI Status
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">System Health</span>
+                      <span className="text-sm font-medium text-green-600">Excellent</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Response Time</span>
+                      <span className="text-sm font-medium">1.2s</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Accuracy Rate</span>
+                      <span className="text-sm font-medium">94.2%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Active Connections</span>
+                      <span className="text-sm font-medium">8</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5" />
+                      Quick Stats
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Calls Today</span>
+                      <span className="text-sm font-medium">{dashboardStats.todayCalls}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Success Rate</span>
+                      <span className="text-sm font-medium">{dashboardStats.callSuccess}%</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Avg Duration</span>
+                      <span className="text-sm font-medium">{dashboardStats.avgCallDuration}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="customers">
+            <CustomerTable />
+          </TabsContent>
+
+          <TabsContent value="calls">
+            <CallScheduler />
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <Card>
+              <CardHeader>
+                <CardTitle>Analytics Dashboard</CardTitle>
+                <CardDescription>
+                  Detailed analytics and insights for your voice AI system
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12 text-muted-foreground">
+                  <BarChart3 className="h-12 w-12 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium mb-2">Analytics Coming Soon</h3>
+                  <p>Advanced analytics and reporting features will be available here.</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
-    </div>
+    </DashboardLayout>
   )
 }
