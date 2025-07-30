@@ -29,10 +29,14 @@ export default async function Dashboard() {
     activeCalls: 8,
     scheduledCalls: 23,
     callSuccess: 87,
-    avgCallDuration: "4:32",
+    avgCallDuration: "3:45",
     aiPerformance: 94,
     monthlyGrowth: 12.5,
-    todayCalls: 45
+    todayCalls: 45,
+    overdueAccounts: 89,
+    collectionAmount: 2400000,
+    paymentReminders: 156,
+    resolvedCases: 67
   }
 
   return (
@@ -43,12 +47,12 @@ export default async function Dashboard() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Welcome back, {session.user?.name}!</h1>
             <p className="text-muted-foreground">
-              Here's what's happening with your voice AI system today.
+              Here's your banking AI assistant dashboard - monitoring loan collections and customer follow-ups.
             </p>
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Activity className="h-4 w-4 text-green-500" />
-            <span>AI System Online</span>
+            <span>Banking AI Online</span>
           </div>
         </div>
 
@@ -64,15 +68,15 @@ export default async function Dashboard() {
             </TabsTrigger>
             <TabsTrigger value="customers" className="gap-2">
               <Users className="h-4 w-4" />
-              Customers
+              Loan Customers
             </TabsTrigger>
             <TabsTrigger value="calls" className="gap-2">
               <Calendar className="h-4 w-4" />
-              Call Schedule
+              Follow-up Calls
             </TabsTrigger>
             <TabsTrigger value="analytics" className="gap-2">
               <BarChart3 className="h-4 w-4" />
-              Analytics
+              Collection Analytics
             </TabsTrigger>
           </TabsList>
 
@@ -86,7 +90,7 @@ export default async function Dashboard() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Mic className="h-5 w-5" />
-                      Voice AI Status
+                      Banking AI Status
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -99,11 +103,11 @@ export default async function Dashboard() {
                       <span className="text-sm font-medium">1.2s</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm">Accuracy Rate</span>
+                      <span className="text-sm">Call Success Rate</span>
                       <span className="text-sm font-medium">94.2%</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm">Active Connections</span>
+                      <span className="text-sm">Active Follow-ups</span>
                       <span className="text-sm font-medium">8</span>
                     </div>
                   </CardContent>
@@ -113,21 +117,25 @@ export default async function Dashboard() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <TrendingUp className="h-5 w-5" />
-                      Quick Stats
+                      Collection Stats
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm">Calls Today</span>
+                      <span className="text-sm">Today's Calls</span>
                       <span className="text-sm font-medium">{dashboardStats.todayCalls}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm">Success Rate</span>
-                      <span className="text-sm font-medium">{dashboardStats.callSuccess}%</span>
+                      <span className="text-sm">Collection Rate</span>
+                      <span className="text-sm font-medium text-green-600">{dashboardStats.callSuccess}%</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm">Avg Duration</span>
+                      <span className="text-sm">Avg Call Duration</span>
                       <span className="text-sm font-medium">{dashboardStats.avgCallDuration}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Resolved Cases</span>
+                      <span className="text-sm font-medium text-blue-600">{dashboardStats.resolvedCases}</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -146,16 +154,16 @@ export default async function Dashboard() {
           <TabsContent value="analytics">
             <Card>
               <CardHeader>
-                <CardTitle>Analytics Dashboard</CardTitle>
+                <CardTitle>Collection Analytics Dashboard</CardTitle>
                 <CardDescription>
-                  Detailed analytics and insights for your voice AI system
+                  Detailed analytics for loan collection performance and customer engagement
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-center py-12 text-muted-foreground">
                   <BarChart3 className="h-12 w-12 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium mb-2">Analytics Coming Soon</h3>
-                  <p>Advanced analytics and reporting features will be available here.</p>
+                  <h3 className="text-lg font-medium mb-2">Advanced Analytics Coming Soon</h3>
+                  <p>Collection performance metrics, customer behavior insights, and AI efficiency reports will be available here.</p>
                 </div>
               </CardContent>
             </Card>
