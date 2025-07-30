@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { useSession, signOut } from "next-auth/react"
 import { useState } from "react"
+import Link from "next/link"
 
 export function DashboardHeader() {
   const { data: session } = useSession()
@@ -83,14 +84,16 @@ export function DashboardHeader() {
             </div>
 
             {/* Notifications */}
-            <Button variant="ghost" size="sm" className="relative">
-              <Bell className="h-4 w-4" />
-              <Badge 
-                variant="destructive" 
-                className="absolute -right-1 -top-1 h-4 w-4 p-0 text-xs"
-              >
-                3
-              </Badge>
+            <Button variant="ghost" size="sm" className="relative" asChild>
+              <Link href="/dashboard/notifications">
+                <Bell className="h-4 w-4" />
+                <Badge 
+                  variant="destructive" 
+                  className="absolute -right-1 -top-1 h-4 w-4 p-0 text-xs"
+                >
+                  3
+                </Badge>
+              </Link>
             </Button>
 
             {/* Theme Toggle */}
@@ -124,13 +127,17 @@ export function DashboardHeader() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/profile">
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Settings</span>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/settings">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut}>
