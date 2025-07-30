@@ -162,16 +162,40 @@ export function CustomerList() {
   const [customers, setCustomers] = useState<Customer[]>(mockCustomers)
   const [searchQuery, setSearchQuery] = useState("")
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>(mockCustomers)
+  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [riskFilter, setRiskFilter] = useState<string>("all")
 
   useEffect(() => {
-    const filtered = customers.filter(customer =>
-      customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.accountNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.phone.includes(searchQuery)
-    )
+    let filtered = customers
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      filtered = filtered.filter(customer =>
+        customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        customer.accountNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        customer.phone.includes(searchQuery)
+      )
+    }
+
+    // Apply status filter
+    if (statusFilter !== "all") {
+      filtered = filtered.filter(customer => customer.status === statusFilter)
+    }
+
+    // Apply risk filter
+    if (riskFilter !== "all") {
+      filtered = filtered.filter(customer => customer.riskLevel === riskFilter)
+    }
+
     setFilteredCustomers(filtered)
-  }, [searchQuery, customers])
+  }, [searchQuery, customers, statusFilter, riskFilter])
+
+  const clearFilters = () => {
+    setSearchQuery("")
+    setStatusFilter("all")
+    setRiskFilter("all")
+  }
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -196,16 +220,105 @@ export function CustomerList() {
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search customers..."
+              placeholder="Search by name, email, account, or phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 w-[300px]"
+              className="pl-8 w-[350px]"
             />
           </div>
-          <Button variant="outline" size="sm">
-            <Filter className="mr-2 h-4 w-4" />
-            Filter
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Filter className="mr-2 h-4 w-4" />
+                Status
+                {statusFilter !== "all" && (
+                  <Badge variant="secondary" className="ml-1">
+                    1
+                  </Badge>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setStatusFilter("all")}>
+                <div className="flex items-center">
+                  All Status
+                  {statusFilter === "all" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setStatusFilter("current")}>
+                <div className="flex items-center">
+                  Current
+                  {statusFilter === "current" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setStatusFilter("overdue")}>
+                <div className="flex items-center">
+                  Overdue
+                  {statusFilter === "overdue" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setStatusFilter("delinquent")}>
+                <div className="flex items-center">
+                  Delinquent
+                  {statusFilter === "delinquent" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setStatusFilter("default")}>
+                <div className="flex items-center">
+                  Default
+                  {statusFilter === "default" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Filter className="mr-2 h-4 w-4" />
+                Risk
+                {riskFilter !== "all" && (
+                  <Badge variant="secondary" className="ml-1">
+                    1
+                  </Badge>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLabel>Filter by Risk Level</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setRiskFilter("all")}>
+                <div className="flex items-center">
+                  All Risk Levels
+                  {riskFilter === "all" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRiskFilter("low")}>
+                <div className="flex items-center">
+                  Low Risk
+                  {riskFilter === "low" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRiskFilter("medium")}>
+                <div className="flex items-center">
+                  Medium Risk
+                  {riskFilter === "medium" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRiskFilter("high")}>
+                <div className="flex items-center">
+                  High Risk
+                  {riskFilter === "high" && <Badge className="ml-2">✓</Badge>}
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {(searchQuery || statusFilter !== "all" || riskFilter !== "all") && (
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          )}
         </div>
         <Button asChild>
           <Link href="/dashboard/customers/add">
@@ -215,14 +328,38 @@ export function CustomerList() {
         </Button>
       </div>
 
+      {/* Search Results Indicator */}
+      {(searchQuery || statusFilter !== "all" || riskFilter !== "all") && (
+        <div className="bg-muted/50 rounded-lg p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Showing {filteredCustomers.length} of {customers.length} customers
+                {searchQuery && ` matching "${searchQuery}"`}
+                {statusFilter !== "all" && ` with status "${statusFilter}"`}
+                {riskFilter !== "all" && ` with "${riskFilter}" risk level`}
+              </p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              Clear all filters
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Customer Stats */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {(searchQuery || statusFilter !== "all" || riskFilter !== "all") ? "Filtered Results" : "Total Customers"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{customers.length}</div>
+            <div className="text-2xl font-bold">{filteredCustomers.length}</div>
+            {(searchQuery || statusFilter !== "all" || riskFilter !== "all") && (
+              <p className="text-xs text-muted-foreground">of {customers.length} total</p>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -231,7 +368,7 @@ export function CustomerList() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              {customers.filter(c => c.status === "current").length}
+              {filteredCustomers.filter(c => c.status === "current").length}
             </div>
           </CardContent>
         </Card>
@@ -241,7 +378,7 @@ export function CustomerList() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-orange-600">
-              {customers.filter(c => c.status === "overdue" || c.status === "delinquent").length}
+              {filteredCustomers.filter(c => c.status === "overdue" || c.status === "delinquent").length}
             </div>
           </CardContent>
         </Card>
@@ -251,7 +388,7 @@ export function CustomerList() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">
-              {customers.filter(c => c.riskLevel === "high").length}
+              {filteredCustomers.filter(c => c.riskLevel === "high").length}
             </div>
           </CardContent>
         </Card>
@@ -281,7 +418,30 @@ export function CustomerList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCustomers.map((customer) => (
+              {filteredCustomers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-12">
+                    <div className="flex flex-col items-center justify-center space-y-3">
+                      <Search className="h-8 w-8 text-muted-foreground" />
+                      <div>
+                        <h3 className="text-lg font-medium">No customers found</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {searchQuery 
+                            ? `No customers match your search "${searchQuery}"`
+                            : "No customers match the selected filters"
+                          }
+                        </p>
+                      </div>
+                      {(searchQuery || statusFilter !== "all" || riskFilter !== "all") && (
+                        <Button variant="outline" size="sm" onClick={clearFilters}>
+                          Clear filters
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredCustomers.map((customer) => (
                 <TableRow key={customer.id}>
                   <TableCell>
                     <div>
@@ -344,7 +504,8 @@ export function CustomerList() {
                     </DropdownMenu>
                   </TableCell>
                 </TableRow>
-              ))}
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
