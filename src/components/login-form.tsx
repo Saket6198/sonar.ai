@@ -60,7 +60,7 @@ export default function LoginForm() {
     }
   };
   return (
-    <div className="font-[Inter] flex items-center justify-center p-4">
+    <div className="flex items-center justify-center p-4">
       <MagicCard
         gradientOpacity={0.8}
         gradientFrom="#9E7AFF"

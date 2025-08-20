@@ -24,6 +24,7 @@ import {
   ScrollVelocityRow,
 } from "@/components/scroll-based-velocity";
 import { Globe } from "@/components/globe";
+import { InteractiveHoverButton } from "@/components/interactive-hover-button";
 
 const feature = [
   {
@@ -41,7 +42,12 @@ const feature = [
     name: "Multi-Language Support",
     description:
       "Serve customers in their preferred language. Our AI agents support English, Hindi and more.",
-    background: <img src="/lang.gif" className="absolute -top-40 opacity-40" />,
+    background: (
+      <img
+        src="/lang.gif"
+        className="absolute -top-40 opacity-40 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105"
+      />
+    ),
     className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
   },
   {
@@ -49,7 +55,9 @@ const feature = [
     name: "Instant Response Time",
     description:
       "Zero wait times with immediate, accurate responses to customer queries 24/7.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
+    background: (
+      <img className="absolute -right-20 -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105" />
+    ),
     className:
       "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4 border-gray-300",
   },
@@ -58,7 +66,9 @@ const feature = [
     name: "Unlimited Scalability",
     description:
       "Handle thousands of calls simultaneously without hiring more staff or infrastructure.",
-    background: <img className="absolute -right-20 -top-20 opacity-60" />,
+    background: (
+      <img className="absolute -right-20 -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105" />
+    ),
     className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
   },
   {
@@ -70,7 +80,7 @@ const feature = [
       <img
         src="/twilio.png"
         alt="Twilio"
-        className="absolute -top-20 opacity-60"
+        className="absolute -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105"
       />
     ),
     className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
@@ -153,13 +163,13 @@ export default function HomePage() {
           <nav className="hidden md:flex items-center space-x-6">
             <a
               href="#features"
-              className="text-sm font-manrope hover:text-primary transition-colors"
+              className="text-sm font-manrope hover:text-violet-300 transition-colors"
             >
               Features
             </a>
             <a
               href="#benefits"
-              className="text-sm font-manrope hover:text-primary transition-colors"
+              className="text-sm font-manrope hover:text-violet-300 transition-colors"
             >
               Benefits
             </a>
@@ -168,7 +178,6 @@ export default function HomePage() {
           <div className="flex items-center space-x-5">
             <AnimatedThemeToggler />
             <Link href="/login">
-              <Button className="font-manrope cursor-pointer">Login</Button>
             </Link>
           </div>
   </div>
@@ -226,20 +235,22 @@ export default function HomePage() {
       </section>
 
       {/* Benefits Section */}
-      <section id="benefits" className="py-16 sm:py-24 container mx-auto">
-        <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
-          <ScrollVelocityRow baseVelocity={10} direction={1}>
-            INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
-          </ScrollVelocityRow>
-          <ScrollVelocityRow baseVelocity={10} direction={-1}>
-            CONTEXTUAL • MULTILINGUAL • INTUITIVE • SECURE •
-          </ScrollVelocityRow>
-        </ScrollVelocityContainer>
-        <BentoGrid className="lg:grid-rows-3 border-gray-300">
-          {feature.map((featur) => (
-            <BentoCard key={featur.name} {...featur} />
-          ))}
-        </BentoGrid>
+      <section id="benefits" className="py-16 sm:py-24">
+        <div className="container px-4 sm:px-6 lg:px-8">
+          <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
+            <ScrollVelocityRow baseVelocity={10} direction={1}>
+              INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
+            </ScrollVelocityRow>
+            <ScrollVelocityRow baseVelocity={10} direction={-1}>
+              CONTEXTUAL • MULTILINGUAL • INTUITIVE • SECURE •
+            </ScrollVelocityRow>
+          </ScrollVelocityContainer>
+          <BentoGrid className="lg:grid-rows-3 border-gray-300">
+            {feature.map((featur) => (
+              <BentoCard key={featur.name} {...featur} />
+            ))}
+          </BentoGrid>
+        </div>
       </section>
 
       {/* Testimonials Section */}
@@ -353,7 +364,7 @@ export default function HomePage() {
         </div>
       </section>
 
-{/* CTA Section */}
+      {/* CTA Section */}
       <section className="py-16 sm:py-24 relative overflow-hidden">
   <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="mx-auto max-w-2xl text-center mb-32 sm:mb-40 lg:mb-48">
@@ -371,7 +382,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        
+
         {/* Globe positioned to touch the bottom of the section */}
         <div className="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 pointer-events-none z-0">
           <div className="w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] lg:w-[600px] lg:h-[600px]">

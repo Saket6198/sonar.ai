@@ -133,6 +133,28 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Use Manrope for body text by default (landing page body font)
+       Headings will use Geist when the .font-geist class or element selectors apply */
+    font-family: var(--font-manrope);
+  }
+
+  /* Make existing JSX class names like `font-manrope` and `font-geist` work by
+     mapping them to the CSS variables injected by next/font (layout.tsx) */
+  .font-manrope {
+    font-family: var(--font-manrope) !important;
+  }
+
+  .font-geist {
+    font-family: var(--font-geist-sans) !important;
+  }
+
+  .font-geist-mono {
+    font-family: var(--font-geist-mono) !important;
+  }
+
+  /* Prefer Geist for headings unless a component overrides the font */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-geist-sans);
   }
 }
 
