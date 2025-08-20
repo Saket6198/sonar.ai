@@ -159,11 +159,34 @@ const getRiskBadge = (riskLevel: Customer["riskLevel"]) => {
 }
 
 export function CustomerList() {
-  const [customers, setCustomers] = useState<Customer[]>(mockCustomers)
+  const [customers, setCustomers] = useState<Customer[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>(mockCustomers)
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [riskFilter, setRiskFilter] = useState<string>("all")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    setLoading(true)
+    fetch('/api/customers')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return
+        setCustomers(data)
+        setFilteredCustomers(data)
+      })
+      .catch((err) => {
+        console.error('Failed to load customers', err)
+        if (mounted) setError('Failed to load customers')
+      })
+      .finally(() => {
+        if (mounted) setLoading(false)
+      })
+
+    return () => { mounted = false }
+  }, [])
 
   useEffect(() => {
     let filtered = customers
@@ -418,7 +441,19 @@ export function CustomerList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCustomers.length === 0 ? (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-12">
+                    <div className="text-sm text-muted-foreground">Loading customers…</div>
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-12">
+                    <div className="text-sm text-destructive">{error}</div>
+                  </TableCell>
+                </TableRow>
+              ) : filteredCustomers.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={9} className="text-center py-12">
                     <div className="flex flex-col items-center justify-center space-y-3">

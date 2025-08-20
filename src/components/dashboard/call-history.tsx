@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -76,97 +76,61 @@ interface CallRecord {
   recordingUrl?: string
   transcript?: string
 }
-
-// Mock call history data
-const mockCallHistory: CallRecord[] = [
-  {
-    id: "call_hist_001",
-    customerName: "John Smith",
-    customerId: "ACC001",
-    phoneNumber: "+1 (555) 123-4567",
-    callType: "payment_reminder",
-    outcome: "payment_promised",
-    startTime: "2024-01-31T09:15:00Z",
-    endTime: "2024-01-31T09:22:00Z",
-    duration: 420,
-    aiAgent: "Sarah AI",
-    customerSatisfaction: 4.2,
-    callNotes: "Customer acknowledged overdue payment, promised to pay by end of week",
-    nextAction: "Follow up if payment not received by Friday",
-    recordingUrl: "/recordings/call_hist_001.mp3",
-    transcript: "AI: Good morning, Mr. Smith. I'm calling regarding your account ACC001..."
-  },
-  {
-    id: "call_hist_002",
-    customerName: "Sarah Johnson",
-    customerId: "ACC002",
-    phoneNumber: "+1 (555) 234-5678",
-    callType: "overdue_payment",
-    outcome: "callback_requested",
-    startTime: "2024-01-31T08:30:00Z",
-    endTime: "2024-01-31T08:33:00Z",
-    duration: 180,
-    aiAgent: "Alex AI",
-    customerSatisfaction: 3.8,
-    callNotes: "Customer requested callback at 2 PM to discuss payment plan",
-    nextAction: "Schedule callback for 2 PM today",
-    recordingUrl: "/recordings/call_hist_002.mp3"
-  },
-  {
-    id: "call_hist_003",
-    customerName: "Michael Brown",
-    customerId: "ACC003",
-    phoneNumber: "+1 (555) 345-6789",
-    callType: "loan_inquiry",
-    outcome: "successful",
-    startTime: "2024-01-30T14:20:00Z",
-    endTime: "2024-01-30T14:35:00Z",
-    duration: 900,
-    aiAgent: "David AI",
-    customerSatisfaction: 4.8,
-    callNotes: "Provided loan balance information and explained payment options",
-    nextAction: "Send follow-up email with payment portal link",
-    recordingUrl: "/recordings/call_hist_003.mp3"
-  },
-  {
-    id: "call_hist_004",
-    customerName: "Emily Davis",
-    customerId: "ACC004",
-    phoneNumber: "+1 (555) 456-7890",
-    callType: "document_collection",
-    outcome: "no_answer",
-    startTime: "2024-01-30T11:00:00Z",
-    endTime: "2024-01-30T11:01:00Z",
-    duration: 60,
-    aiAgent: "Emma AI",
-    customerSatisfaction: 0,
-    callNotes: "No answer, voicemail left",
-    nextAction: "Retry call tomorrow morning",
-  },
-  {
-    id: "call_hist_005",
-    customerName: "David Wilson",
-    customerId: "ACC005",
-    phoneNumber: "+1 (555) 567-8901",
-    callType: "payment_plan",
-    outcome: "dispute_raised",
-    startTime: "2024-01-29T16:45:00Z",
-    endTime: "2024-01-29T17:02:00Z",
-    duration: 1020,
-    aiAgent: "Sarah AI",
-    customerSatisfaction: 2.1,
-    callNotes: "Customer disputes charges, escalated to human agent",
-    nextAction: "Human agent to review account and contact customer",
-    recordingUrl: "/recordings/call_hist_005.mp3"
-  }
-]
+// The component will load call history from the server-side `/api/calls` endpoint.
+// The mapping below is defensive: it accepts multiple possible field names from the API
+// and converts them to the local `CallRecord` shape.
 
 export function CallHistory() {
-  const [callHistory, setCallHistory] = useState<CallRecord[]>(mockCallHistory)
+  const [callHistory, setCallHistory] = useState<CallRecord[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [outcomeFilter, setOutcomeFilter] = useState<string>("all")
   const [callTypeFilter, setCallTypeFilter] = useState<string>("all")
   const [selectedCall, setSelectedCall] = useState<CallRecord | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+
+    async function fetchCalls() {
+      try {
+        const res = await fetch('/api/calls')
+        if (!res.ok) throw new Error(`Failed to load calls: ${res.status}`)
+        const data = await res.json()
+
+        const mapCall = (c: any): CallRecord => {
+          const start = c.startTime ?? c.start ?? c.metadata?.startTime ?? c.createdAt
+          const end = c.endTime ?? c.end ?? c.metadata?.endTime
+          const duration = c.duration ?? c.callDuration ?? (start && end ? Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime())/1000)) : 0)
+
+          return {
+            id: String(c._id ?? c.id ?? c.callId ?? ''),
+            customerName: c.metadata?.customerName ?? c.customerName ?? c.name ?? '',
+            customerId: c.accountNumber ?? c.customerId ?? c.metadata?.accountNumber ?? '',
+            phoneNumber: c.callTo ?? c.to ?? c.phoneNumber ?? c.callFrom ?? '',
+            callType: c.callType ?? c.type ?? 'account_query',
+            outcome: c.outcome ?? 'no_answer',
+            startTime: start ? new Date(start).toISOString() : '',
+            endTime: end ? new Date(end).toISOString() : '',
+            duration,
+            aiAgent: c.aiAgent ?? c.agentName ?? c.agent ?? '',
+            customerSatisfaction: typeof c.customerSatisfaction === 'number' ? c.customerSatisfaction : (c.satisfaction ?? 0),
+            callNotes: c.callNotes ?? c.notes ?? c.metadata?.notes ?? '',
+            nextAction: c.nextAction ?? c.followUp ?? c.metadata?.nextAction ?? '',
+            recordingUrl: c.recordingUrl ?? c.recording_url ?? c.metadata?.recordingUrl,
+            transcript: c.transcript ?? c.metadata?.transcript
+          }
+        }
+
+        const mapped: CallRecord[] = Array.isArray(data) ? data.map(mapCall) : []
+        if (mounted) setCallHistory(mapped)
+      } catch (err) {
+        // keep empty state on error; optionally log
+        // console.error(err)
+      }
+    }
+
+    fetchCalls()
+    return () => { mounted = false }
+  }, [])
 
   const filteredCalls = callHistory.filter(call => {
     const matchesSearch = call.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
