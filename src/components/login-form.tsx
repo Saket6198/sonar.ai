@@ -114,10 +114,11 @@ export default function LoginForm() {
           </form>
 
           <div className="text-center text-sm">
-            Don't have an account?{" "}
+              {/* Don't have an account?{" "}
             <Link href="/signup" className="text-blue-600 hover:underline">
               Register
-            </Link>
+            </Link> */}
+            Registration is currently disabled. Contact your administrator for access.
           </div>
         </CardContent>
       </MagicCard>

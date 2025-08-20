@@ -43,7 +43,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             id: user._id.toString(),
             email: user.email,
             name: user.name,
-            role: user.role || "user"
+            role: user.role || "user",
+            institutionId: user.institutionId ? user.institutionId.toString() : undefined
           }
         } catch (error) {
           console.error("Auth error:", error)
@@ -58,7 +59,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = user.role
+        token.role = (user as any).role
+        token.institutionId = (user as any).institutionId
       }
       return token
     },
@@ -66,6 +68,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token) {
         session.user.id = token.sub!
         session.user.role = token.role
+        // propagate institutionId from token to session.user
+        session.user.institutionId = token.institutionId as string | undefined
       }
       return session
     }

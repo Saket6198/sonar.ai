@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -66,6 +66,54 @@ export function UserProfile() {
   const { data: session, update } = useSession()
   const [isLoading, setIsLoading] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(session?.user?.image || '')
+  const [joinedAt, setJoinedAt] = useState<string | undefined>(undefined)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const [fileName, setFileName] = useState<string | null>(null)
+
+  useEffect(() => {
+    setAvatarUrl(session?.user?.image || '')
+  }, [session?.user?.image])
+
+  // fetch stored profile from DB on mount to ensure avatarUrl, joined date and form values are in sync
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      try {
+        const res = await fetch('/api/profile')
+        if (!res.ok) return
+        const json = await res.json()
+        const stored = json?.user
+        if (!stored) return
+
+        // set avatar from stored value if not set
+        if (mounted && stored.profileImageUrl) setAvatarUrl(stored.profileImageUrl)
+
+        // set joined date from DB
+        if (mounted && stored.createdAt) setJoinedAt(stored.createdAt)
+
+        // pre-fill the edit form with values from DB
+        const [firstName, ...rest] = (stored.name || '').split(' ')
+        const lastName = rest.join(' ')
+        const formValues = {
+          firstName: firstName || '',
+          lastName: lastName || '',
+          email: stored.email || '',
+          phone: stored.phone || '',
+          address: stored.address || '',
+          city: stored.city || '',
+          state: stored.state || '',
+          zipCode: stored.zipCode || '',
+          bio: stored.bio || '',
+        }
+
+        form.reset(formValues)
+      } catch (err) {
+        // ignore
+      }
+    })()
+    return () => { mounted = false }
+  }, [])
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -86,19 +134,19 @@ export function UserProfile() {
     setIsLoading(true)
     
     try {
-      // Here you would typically make an API call to update the user profile
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      // Update the session with new data
-      await update({
-        name: `${data.firstName} ${data.lastName}`,
-        email: data.email,
+      // send profile update to server
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
       })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json?.error || 'Failed to update profile')
 
-      toast.success("Profile updated successfully!", {
-        description: "Your profile information has been saved.",
-      })
-      
+      // update session
+      await update({ name: `${data.firstName} ${data.lastName}`, email: data.email })
+
+      toast.success("Profile updated successfully!", { description: "Your profile information has been saved." })
       setIsEditing(false)
     } catch (error) {
       toast.error("Failed to update profile", {
@@ -107,6 +155,16 @@ export function UserProfile() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  async function handleUpload(file: File | null) {
+    if (!file) return null
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await fetch('/api/profile/upload', { method: 'POST', body: fd })
+    const json = await res.json()
+    if (!res.ok) throw new Error(json?.error || 'Upload failed')
+    return json.url
   }
 
   const handleSignOut = async () => {
@@ -130,32 +188,67 @@ export function UserProfile() {
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <Avatar className="h-24 w-24">
-                <AvatarImage src="" alt={session?.user?.name || ""} />
+                <AvatarImage src={avatarUrl || ''} alt={session?.user?.name || ''} />
                 <AvatarFallback className="text-lg">
-                  {session?.user?.name?.[0]?.toUpperCase() || 
-                   session?.user?.email?.[0]?.toUpperCase() || "U"}
+                  {session?.user?.name?.[0]?.toUpperCase() || session?.user?.email?.[0]?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
             </div>
             <CardTitle className="text-xl">{session?.user?.name || "User"}</CardTitle>
             <CardDescription>{session?.user?.email}</CardDescription>
             <div className="flex justify-center mt-2">
-              <Badge variant="secondary">
-                {session?.user?.role || "user"}
-              </Badge>
+              <Badge variant="secondary">{session?.user?.role || 'user'}</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button variant="outline" className="w-full">
-              <Upload className="mr-2 h-4 w-4" />
-              Upload Photo
-            </Button>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Profile Photo</label>
+              <div className="flex items-center gap-4">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={avatarUrl || ''} alt={session?.user?.name || ''} />
+                  <AvatarFallback className="text-lg">
+                    {session?.user?.name?.[0]?.toUpperCase() || session?.user?.email?.[0]?.toUpperCase() || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0] ?? null
+                    if (!f) return
+                    try {
+                      setIsLoading(true)
+                      const url = await handleUpload(f)
+                      if (!url) throw new Error('No url returned from upload')
+                      setAvatarUrl(url)
+                      await fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profileImageUrl: url }) })
+                      await update({ image: url })
+                      toast.success('Uploaded')
+                    } catch (err) {
+                      console.error(err)
+                      toast.error('Upload failed')
+                    } finally {
+                      setIsLoading(false)
+                      if (fileInputRef.current) fileInputRef.current.value = ''
+                    }
+                  }}
+                />
+
+                <Button onClick={() => fileInputRef.current?.click()} disabled={isLoading}>
+                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                  {isLoading ? 'Uploading...' : 'Upload photo'}
+                </Button>
+              </div>
+            </div>
             <Separator />
             <div className="space-y-3 text-sm">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">Joined:</span>
-                <span>January 2024</span>
+                <span>{joinedAt ? new Date(joinedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not available'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-green-500" />

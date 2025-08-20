@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -36,6 +36,7 @@ import { Loader2, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 
 const formSchema = z.object({
+  institutionId: z.string().optional(),
   firstName: z.string().min(2, {
     message: "First name must be at least 2 characters.",
   }),
@@ -93,7 +94,8 @@ export function AddCustomerForm() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+  defaultValues: {
+  institutionId: '__none',
       firstName: "",
       lastName: "",
       email: "",
@@ -114,16 +116,62 @@ export function AddCustomerForm() {
     },
   })
 
+  const [institutions, setInstitutions] = useState<any[]>([])
+
+  useEffect(() => {
+    fetch('/api/admin/institutions')
+      .then(r => r.json())
+      .then(setInstitutions)
+      .catch(() => setInstitutions([]))
+  }, [])
+
+  // compute monthly payment when loanAmount, loanTerm, or interestRate change
+  const loanAmountValue = form.watch('loanAmount')
+  const loanTermValue = form.watch('loanTerm')
+  const interestRateValue = form.watch('interestRate')
+
+  useEffect(() => {
+    const P = Number(loanAmountValue) || 0
+    const n = Number(loanTermValue) || 0
+    const annual = Number(interestRateValue) || 0
+
+    if (P > 0 && n > 0) {
+      const r = annual / 100 / 12 // monthly rate
+      let M = 0
+      if (r === 0) {
+        M = P / n
+      } else {
+        M = (P * r) / (1 - Math.pow(1 + r, -n))
+      }
+      const newVal = M.toFixed(2)
+      const current = form.getValues('monthlyPayment')
+      if (current !== newVal) {
+        form.setValue('monthlyPayment', newVal, { shouldValidate: true })
+      }
+    } else {
+      const current = form.getValues('monthlyPayment')
+      if (current !== '') {
+        form.setValue('monthlyPayment', '', { shouldValidate: false })
+      }
+    }
+    // only run when these three values change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loanAmountValue, loanTermValue, interestRateValue])
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
     
     try {
+      // normalize sentinel value for 'no institution' to undefined
+      const payload = { ...values } as any
+      if (payload.institutionId === '__none') payload.institutionId = undefined
+
       const res = await fetch('/api/customers', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload),
       })
 
       console.log('Response:', res)
@@ -167,8 +215,36 @@ export function AddCustomerForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                {/* Institution selector (superadmin can choose) */}
+                <div className="mb-4">
+                  <FormField
+                    control={form.control}
+                    name="institutionId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Institution (optional)</FormLabel>
+                        <FormControl>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select institution (for superadmin)" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="__none">-- None --</SelectItem>
+                              {institutions.map((it) => (
+                                <SelectItem key={it.id} value={it.id}>{it.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               {/* Personal Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Personal Information</h3>

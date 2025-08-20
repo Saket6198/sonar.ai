@@ -317,21 +317,25 @@ export function CallScheduler() {
                 <div className="space-y-2">
                   <Label htmlFor="customerName">Customer Name</Label>
                     <Select
-                      value={newCall.customerId}
-                      onValueChange={(val: any) => {
-                        if (!val) return
-                        const c = customers.find((x) => (x.id === val) || (String(x._id) === String(val)))
-                        if (c) {
-                          setNewCall(prev => ({ ...prev, customerName: c.name || '', customerPhone: c.phone || c.phoneNumber || '', accountNumber: c.accountNumber || '', customerId: c.id ?? String(c._id) }))
-                        }
-                      }}
+                        value={newCall.customerId}
+                        onValueChange={(val: any) => {
+                          // treat sentinel '__none' or falsy values as clearing the selection
+                          if (!val || val === '__none') {
+                            setNewCall(prev => ({ ...prev, customerName: '', customerPhone: '', accountNumber: '', customerId: '' }))
+                            return
+                          }
+                          const c = customers.find((x) => (x.id === val) || (String(x._id) === String(val)))
+                          if (c) {
+                            setNewCall(prev => ({ ...prev, customerName: c.name || '', customerPhone: c.phone || c.phoneNumber || '', accountNumber: c.accountNumber || '', customerId: c.id ?? String(c._id) }))
+                          }
+                        }}
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder={loadingCustomers ? 'Loading customers...' : 'Select a customer'} />
                       </SelectTrigger>
                       <SelectContent>
                         {customers.length === 0 ? (
-                          <SelectItem value="" aria-disabled> No customers </SelectItem>
+                            <SelectItem value="__none" aria-disabled> No customers </SelectItem>
                         ) : (
                           customers.map((c) => (
                             <SelectItem key={c.id ?? c._id} value={c.id ?? String(c._id)}>{c.name} — {c.phone ?? c.phoneNumber ?? c.accountNumber}</SelectItem>

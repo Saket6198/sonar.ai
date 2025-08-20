@@ -146,11 +146,12 @@ const features = [
 
 export default function HomePage() {
   return (
-    <div className="mx-auto container min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
+    <div className="font-[Poppins] w-full min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center space-x-2">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl flex h-16 items-center justify-between">
+            <div className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <AudioLines className="h-4 w-4" />
             </div>
@@ -177,19 +178,17 @@ export default function HomePage() {
           <div className="flex items-center space-x-5">
             <AnimatedThemeToggler />
             <Link href="/login">
-              <InteractiveHoverButton className="font-manrope">
-                Login
-              </InteractiveHoverButton>
             </Link>
           </div>
-        </div>
+  </div>
+  </div>
       </header>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
 
-        <div className="container relative px-4 sm:px-6 lg:px-8">
+  <div className="w-full relative px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <AnimatedShinyText className="inline-flex items-center justify-center px-4 py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
               AI-Powered Customer Support
@@ -219,7 +218,7 @@ export default function HomePage() {
 
       {/* Features Section */}
       <section id="features" className="py-16 sm:py-24 bg-muted/30">
-        <div className="container px-4 sm:px-6 lg:px-8">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
               Intelligent Customer Support Features
@@ -256,7 +255,7 @@ export default function HomePage() {
 
       {/* Testimonials Section */}
       <section id="testimonials" className="py-16 sm:py-24 bg-muted/30">
-        <div className="container px-4 sm:px-6 lg:px-8">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
               Trusted by Industry Leaders
@@ -367,7 +366,7 @@ export default function HomePage() {
 
       {/* CTA Section */}
       <section className="py-16 sm:py-24 relative overflow-hidden">
-        <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="mx-auto max-w-2xl text-center mb-32 sm:mb-40 lg:mb-48">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl mb-4 sm:mb-6">
               Ready to Transform Your Customer Support?
@@ -393,7 +392,7 @@ export default function HomePage() {
       </section>
       {/* Footer */}
       <footer className="border-t bg-muted/30">
-        <div className="container py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+  <div className="container mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
             <div className="space-y-4 sm:col-span-2 md:col-span-1">
               <div className="flex items-center space-x-2">SonarAI</div>
