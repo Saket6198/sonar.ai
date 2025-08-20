@@ -46,6 +46,37 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+function HeaderAvatar({ session }: { session: any }) {
+  const [img, setImg] = useState<string | undefined>(session?.user?.image || '')
+  const [joined, setJoined] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      try {
+        const res = await fetch('/api/profile')
+        if (!res.ok) return
+        const json = await res.json()
+        const stored = json?.user?.profileImageUrl
+  if (mounted && stored) setImg(stored)
+  if (mounted && json?.user?.createdAt) setJoined(json.user.createdAt)
+      } catch (err) {
+        // ignore
+      }
+    })()
+    return () => { mounted = false }
+  }, [])
+
+  return (
+    <Avatar className="h-8 w-8">
+      <AvatarImage src={img || ''} alt={session?.user?.name || ''} />
+      <AvatarFallback>
+        {session?.user?.name?.[0]?.toUpperCase() || session?.user?.email?.[0]?.toUpperCase() || 'U'}
+      </AvatarFallback>
+    </Avatar>
+  )
+}
+
 // Mock search data
 const searchData = {
   customers: [
@@ -410,13 +441,7 @@ export function DashboardHeader() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage src="" alt={session?.user?.name || ""} />
-                    <AvatarFallback>
-                      {session?.user?.name?.[0]?.toUpperCase() || 
-                       session?.user?.email?.[0]?.toUpperCase() || "U"}
-                    </AvatarFallback>
-                  </Avatar>
+                      <HeaderAvatar session={session} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-56" align="end" forceMount>

@@ -527,9 +527,13 @@ export function CustomerList() {
                           Send Email
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Customer
+                        <DropdownMenuItem asChild>
+                          <Link href={`/dashboard/customers/${customer.id}/edit`}>
+                            <div className="flex items-center gap-2">
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Customer
+                            </div>
+                          </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-red-600">
                           <Trash2 className="mr-2 h-4 w-4" />

@@ -45,13 +45,22 @@ const FormField = <
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext)
   const itemContext = React.useContext(FormItemContext)
-  const { getFieldState } = useFormContext()
-  const formState = useFormState({ name: fieldContext.name })
-  const fieldState = getFieldState(fieldContext.name, formState)
 
   if (!fieldContext) {
     throw new Error("useFormField should be used within <FormField>")
   }
+
+  // Safely access form context. If there's no FormProvider, surface a clear error.
+  let getFieldStateFn: any = undefined
+  try {
+    const formContext = useFormContext()
+    getFieldStateFn = formContext?.getFieldState
+  } catch (e) {
+    throw new Error("useFormField must be used within a form wrapped by FormProvider (use <Form {...form}> from ui/form)")
+  }
+
+  const formState = useFormState({ name: fieldContext.name })
+  const fieldState = getFieldStateFn ? getFieldStateFn(fieldContext.name, formState) : {}
 
   const { id } = itemContext
 

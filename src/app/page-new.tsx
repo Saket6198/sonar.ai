@@ -21,18 +21,13 @@ export default async function Home() {
         <div className="space-y-4">
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4">Get Started</h2>
-            <div className="space-y-3">
-              <Link href="/login" className="block">
-                <Button className="w-full" size="lg">
-                  Sign In
-                </Button>
-              </Link>
-              <Link href="/signup" className="block">
-                <Button variant="outline" className="w-full" size="lg">
-                  Create Account
-                </Button>
-              </Link>
-            </div>
+          <div className="space-y-3">
+            <Link href="/login" className="block">
+              <Button className="w-full" size="lg">
+                Sign In
+              </Button>
+            </Link>
+          </div>
           </div>
           
           <div className="text-sm text-gray-500">

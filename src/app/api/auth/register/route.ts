@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import clientPromise from "@/lib/mongodb"
+import { auth } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
+  // Only allow superadmin to create users via this endpoint.
+  const session = await auth()
+  if (!session || session.user.role !== 'superadmin') {
+    return NextResponse.json({ error: 'Registration is restricted' }, { status: 403 })
+  }
   try {
     const { name, email, password, confirmPassword, role } = await request.json()
 
