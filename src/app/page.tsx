@@ -1,18 +1,81 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
-  MessageSquare,
-  CheckCircle,
   Star,
-  Menu,
   AudioLines,
+  Zap,
+  Clock,
+  Users,
+  Phone,
+  Share2Icon,
+  AudioLinesIcon,
+  Podcast,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
-import Image from "next/image";
 import Link from "next/link";
 import ButtonsCard from "@/components/ui/buttons-card";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
+import PulsatingWaveform from "@/components/ui/audio-waveform";
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { AnimatedThemeToggler } from "@/components/animated-theme-toggler";
+import { BentoCard, BentoGrid } from "@/components/bento-grid";
+import AnimatedBeamMultipleOutputDemo from "@/components/ui/animated-beam-multiple-outputs";
+import {
+  ScrollVelocityContainer,
+  ScrollVelocityRow,
+} from "@/components/scroll-based-velocity";
+import { Globe } from "@/components/globe";
+
+const feature = [
+  {
+    Icon: Share2Icon,
+    name: "Integrations",
+    description: "Supports 10+ integrations and counting.",
+    href: "#",
+    background: (
+      <AnimatedBeamMultipleOutputDemo className="absolute right-2 top-4 h-[300px] border-none transition-all duration-300 ease-out [mask-image:linear-gradient(to_top,transparent_10%,#000_100%)] group-hover:scale-105" />
+    ),
+    className: "lg:row-start-1 lg:row-end-4 lg:col-start-2 lg:col-end-3",
+  },
+  {
+    Icon: Podcast,
+    name: "Multi-Language Support",
+    description:
+      "Serve customers in their preferred language. Our AI agents support English, Hindi and more.",
+    background: <img src="/lang.gif" className="absolute -top-40 opacity-40" />,
+    className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
+  },
+  {
+    Icon: Clock,
+    name: "Instant Response Time",
+    description:
+      "Zero wait times with immediate, accurate responses to customer queries 24/7.",
+    background: <img className="absolute -right-20 -top-20 opacity-60" />,
+    className:
+      "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4 border-gray-300",
+  },
+  {
+    Icon: Users,
+    name: "Unlimited Scalability",
+    description:
+      "Handle thousands of calls simultaneously without hiring more staff or infrastructure.",
+    background: <img className="absolute -right-20 -top-20 opacity-60" />,
+    className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
+  },
+  {
+    Icon: Phone,
+    name: "Consistent Quality",
+    description:
+      "Every interaction maintains the same high standard of service with our trained AI agents.",
+    background: (
+      <img
+        src="/twilio.png"
+        alt="Twilio"
+        className="absolute -top-20 opacity-60"
+      />
+    ),
+    className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
+  },
+];
 
 const features = [
   {
@@ -101,14 +164,11 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center space-x-3">
-            <ThemeToggle />
+          <div className="flex items-center space-x-5">
+            <AnimatedThemeToggler />
             <Link href="/login">
               <Button className="font-manrope">Login</Button>
             </Link>
-            <Button variant="ghost" size="sm" className="md:hidden">
-              <Menu className="h-4 w-4" />
-            </Button>
           </div>
         </div>
       </header>
@@ -119,13 +179,13 @@ export default function HomePage() {
 
         <div className="container relative px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
-            <Badge variant="default" className="mb-4 sm:mb-6 font-manrope">
+            <AnimatedShinyText className="inline-flex items-center justify-center px-4 py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
               AI-Powered Customer Support
-            </Badge>
+            </AnimatedShinyText>
             <h1 className="font-geist text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
-              Customer Support at
+              Automated. Intelligent.
               <span className="block text-primary italic font-light">
-                Light Speed
+                Always ready
               </span>
             </h1>
             <p className="mx-auto mt-4 sm:mt-6 max-w-2xl text-base sm:text-lg font-manrope text-muted-foreground leading-relaxed px-4 sm:px-0">
@@ -135,11 +195,12 @@ export default function HomePage() {
             </p>
             <div className="mt-8 sm:mt-10 flex justify-center">
               <Link href="/login">
-                <ButtonsCard className="font-manrope text-base w-full sm:w-auto">
+                <ButtonsCard className="font-manrope text-base w-full sm:w-auto ">
                   Get Started
                 </ButtonsCard>
               </Link>
             </div>
+            <PulsatingWaveform barCount={200} height="70px" className="mt-6" />
           </div>
         </div>
       </section>
@@ -164,87 +225,19 @@ export default function HomePage() {
 
       {/* Benefits Section */}
       <section id="benefits" className="py-16 sm:py-24">
-        <div className="container px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24 items-center">
-            <div>
-              <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl mb-4 sm:mb-6">
-                Transform Your Customer Experience
-              </h2>
-              <p className="text-base sm:text-lg font-manrope text-muted-foreground mb-6 sm:mb-8 leading-relaxed">
-                Replace expensive call centers with intelligent AI agents that
-                provide better service at a fraction of the cost.
-              </p>
-
-              <div className="space-y-4 sm:space-y-6">
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-geist font-semibold mb-1">
-                      90% Cost Reduction
-                    </h3>
-                    <p className="font-manrope text-muted-foreground text-sm sm:text-base">
-                      Dramatically reduce operational costs while improving
-                      service quality
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-geist font-semibold mb-1">
-                      Instant Response Time
-                    </h3>
-                    <p className="font-manrope text-muted-foreground text-sm sm:text-base">
-                      Zero wait times with immediate, accurate responses to
-                      customer queries
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-geist font-semibold mb-1">
-                      Unlimited Scalability
-                    </h3>
-                    <p className="font-manrope text-muted-foreground text-sm sm:text-base">
-                      Handle thousands of calls simultaneously without hiring
-                      more staff
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-primary mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-geist font-semibold mb-1">
-                      Consistent Quality
-                    </h3>
-                    <p className="font-manrope text-muted-foreground text-sm sm:text-base">
-                      Every interaction maintains the same high standard of
-                      service
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 p-6 sm:p-8 flex items-center justify-center">
-                <div className="relative w-full h-full rounded-lg overflow-hidden">
-                  <Image
-                    src="/ai-customer-support-dashboard.png"
-                    alt="AI Customer Support Dashboard"
-                    fill
-                    className="object-contain "
-                    priority
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
+          <ScrollVelocityRow baseVelocity={10} direction={1}>
+            INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
+          </ScrollVelocityRow>
+          <ScrollVelocityRow baseVelocity={10} direction={-1}>
+            CONTEXTUAL • MULTILINGUAL • INTUITIVE • SECURE •
+          </ScrollVelocityRow>
+        </ScrollVelocityContainer>
+        <BentoGrid className="lg:grid-rows-3 border-gray-300">
+          {feature.map((featur) => (
+            <BentoCard key={featur.name} {...featur} />
+          ))}
+        </BentoGrid>
       </section>
 
       {/* Testimonials Section */}
@@ -358,10 +351,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 sm:py-24">
-        <div className="container px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
+{/* CTA Section */}
+      <section className="py-16 sm:py-24 relative overflow-hidden">
+        <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="mx-auto max-w-2xl text-center mb-32 sm:mb-40 lg:mb-48">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl mb-4 sm:mb-6">
               Ready to Transform Your Customer Support?
             </h2>
@@ -370,14 +363,20 @@ export default function HomePage() {
               customer experience with AI-powered support.
             </p>
             <Link href="/login">
-              <ButtonsCard className="font-manrope text-base w-full sm:w-auto">
+              <ButtonsCard className="font-manrope text-base w-full sm:w-auto text-center">
                 Try SonarAI Free – No Credit Card Needed
               </ButtonsCard>
             </Link>
           </div>
         </div>
+        
+        {/* Globe positioned to touch the bottom of the section */}
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 pointer-events-none z-0">
+          <div className="w-[400px] h-[400px] sm:w-[500px] sm:h-[500px] lg:w-[600px] lg:h-[600px]">
+            <Globe className="w-full h-full" />
+          </div>
+        </div>
       </section>
-
       {/* Footer */}
       <footer className="border-t bg-muted/30">
         <div className="container py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
@@ -470,7 +469,7 @@ export default function HomePage() {
 
           <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t text-center">
             <p className="font-manrope text-sm text-muted-foreground">
-              © 2025 SonarAI. All rights reserved.
+              © 2025 SonarAI — Built by engineers, for real-world operations
             </p>
           </div>
         </div>
