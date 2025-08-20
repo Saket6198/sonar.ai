@@ -10,7 +10,7 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <SidebarProvider>
-      <div className="font-[Montserrat] min-h-screen flex w-full bg-background text-foreground">
+  <div className="min-h-screen flex w-full bg-background text-foreground">
         <DashboardSidebar />
         <div className="flex-1 flex flex-col">
           <DashboardHeader />

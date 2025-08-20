@@ -56,7 +56,7 @@ export default function SignupForm() {
         }
     };
     return (
-        <div className="font-[Inter] flex items-center justify-center p-4">
+        <div className="flex items-center justify-center p-4">
             <Card className="w-full rounded-2xl shadow-lg w-[400px]">
                 <CardContent className="p-6 space-y-6">
                     <div className="mx-auto mb-4 text-center space-y-2">
