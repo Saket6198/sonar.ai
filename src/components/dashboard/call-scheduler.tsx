@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -47,82 +47,64 @@ interface ScheduledCall {
   daysPastDue?: number
   lastPaymentDate?: string
 }
-
-const sampleScheduledCalls: ScheduledCall[] = [
-  {
-    id: "1",
-    customerName: "John Doe",
-    customerPhone: "+1 (555) 123-4567",
-    customerId: "CUST001",
-    accountNumber: "ACC-7890123",
-    scheduledDate: new Date("2024-02-01"),
-    scheduledTime: "10:00",
-    callType: "payment_reminder",
-    aiScript: "Remind customer about upcoming EMI payment due on 5th Feb. Be polite and offer payment assistance if needed.",
-    status: "scheduled",
-    priority: "high",
-    estimatedDuration: 8,
-    loanAmount: 250000,
-    overdueAmount: 0,
-    lastPaymentDate: "2024-01-05"
-  },
-  {
-    id: "2",
-    customerName: "Sarah Johnson",
-    customerPhone: "+1 (555) 987-6543",
-    customerId: "CUST002",
-    accountNumber: "ACC-5678901",
-    scheduledDate: new Date("2024-02-01"),
-    scheduledTime: "14:00",
-    callType: "overdue_payment",
-    aiScript: "Contact customer about overdue payment. Discuss payment plan options and consequences of non-payment.",
-    status: "scheduled",
-    priority: "urgent",
-    estimatedDuration: 12,
-    loanAmount: 180000,
-    overdueAmount: 15000,
-    daysPastDue: 15,
-    lastPaymentDate: "2023-12-15"
-  },
-  {
-    id: "3",
-    customerName: "Mike Wilson",
-    customerPhone: "+1 (555) 456-7890",
-    customerId: "CUST003",
-    accountNumber: "ACC-3456789",
-    scheduledDate: new Date("2024-01-31"),
-    scheduledTime: "11:30",
-    callType: "loan_inquiry",
-    aiScript: "Customer inquiry about personal loan application status. Provide updates and collect any pending documents.",
-    status: "completed",
-    priority: "medium",
-    estimatedDuration: 10,
-    loanAmount: 100000
-  },
-  {
-    id: "4",
-    customerName: "Emily Brown",
-    customerPhone: "+1 (555) 321-9876",
-    customerId: "CUST004",
-    accountNumber: "ACC-2345678",
-    scheduledDate: new Date("2024-02-02"),
-    scheduledTime: "16:00",
-    callType: "payment_plan",
-    aiScript: "Discuss restructured payment plan for customer facing financial difficulties. Offer flexible options.",
-    status: "scheduled",
-    priority: "high",
-    estimatedDuration: 15,
-    loanAmount: 320000,
-    overdueAmount: 28000,
-    daysPastDue: 30,
-    lastPaymentDate: "2023-12-01"
-  }
-]
-
 export function CallScheduler() {
-  const [scheduledCalls, setScheduledCalls] = useState<ScheduledCall[]>(sampleScheduledCalls)
+  const [scheduledCalls, setScheduledCalls] = useState<ScheduledCall[]>([])
+  const [customers, setCustomers] = useState<any[]>([])
+  const [loadingCustomers, setLoadingCustomers] = useState(false)
+  
+  useEffect(() => {
+    let mounted = true
+    setLoadingCustomers(true)
+    fetch('/api/customers')
+      .then(r => r.json())
+      .then((data) => {
+        if (!mounted) return
+        setCustomers(data || [])
+      })
+      .catch((err) => console.error('load customers', err))
+      .finally(() => mounted && setLoadingCustomers(false))
+    return () => { mounted = false }
+  }, [])
+
+  // load scheduled calls
+  useEffect(() => {
+    let mounted = true
+    fetch('/api/calls')
+      .then(r => r.json())
+      .then((data) => {
+        if (!mounted) return
+        if (Array.isArray(data)) {
+          // map to ScheduledCall shape
+          const mapped: ScheduledCall[] = data.map((d: any) => ({
+            id: d.callId ?? d.id ?? String(d._id),
+            customerName: d.metadata?.customerName ?? d.customerName ?? '',
+            customerPhone: d.callTo ?? '',
+            customerId: d.metadata?.customerId ?? '',
+            accountNumber: d.accountNumber ?? '',
+            scheduledDate: d.startTime ? new Date(d.startTime) : new Date(),
+            scheduledTime: d.startTime ? new Date(d.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            callType: d.metadata?.callType ?? 'payment_reminder',
+            aiScript: d.metadata?.aiScript ?? '',
+            status: d.status ?? 'scheduled',
+            priority: d.metadata?.priority ?? 'medium',
+            estimatedDuration: d.metadata?.estimatedDuration ?? 8,
+            loanAmount: d.metadata?.loanAmount,
+            overdueAmount: d.metadata?.overdueAmount,
+            daysPastDue: d.metadata?.daysPastDue,
+            lastPaymentDate: d.metadata?.lastPaymentDate,
+          }))
+          setScheduledCalls(mapped)
+        }
+      })
+      .catch(err => console.error('load calls', err))
+
+    return () => { mounted = false }
+  }, [])
+
+  // load customers once
   const [isScheduling, setIsScheduling] = useState(false)
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [startingCallId, setStartingCallId] = useState<string | null>(null)
   
   const [newCall, setNewCall] = useState({
     customerName: "",
@@ -144,14 +126,38 @@ export function CallScheduler() {
       return
     }
 
+    const startIso = new Date(
+      `${format(selectedDate, 'yyyy-MM-dd')}T${newCall.scheduledTime}`
+    ).toISOString()
+
     const call: ScheduledCall = {
       id: Date.now().toString(),
       ...newCall,
       scheduledDate: selectedDate,
-      status: "scheduled"
+      status: 'scheduled',
     }
 
-    setScheduledCalls(prev => [...prev, call])
+    const response = fetch('/api/calls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        callId: call.id,
+        accountNumber: call.accountNumber,
+        callTo: call.customerPhone,
+        startTime: startIso,
+        status: 'scheduled',
+        metadata: { aiScript: call.aiScript, priority: call.priority }
+      })
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          setScheduledCalls((prev) => [...prev, call])
+          console.log('Call scheduled successfully', response)
+        } else {
+          console.error('Failed to schedule call', await res.text())
+        }
+      })
+      .catch((err) => console.error(err))
     setNewCall({
       customerName: "",
       customerPhone: "",
@@ -168,6 +174,71 @@ export function CallScheduler() {
     })
     setSelectedDate(undefined)
     setIsScheduling(false)
+  }
+
+  const handleScheduleNow = () => {
+    if (!newCall.customerPhone || !newCall.accountNumber) return
+    const now = new Date()
+    const call: ScheduledCall = {
+      id: Date.now().toString(),
+      ...newCall,
+      scheduledDate: now,
+      scheduledTime: format(now, 'HH:mm'),
+      status: 'scheduled'
+    }
+
+    const response = fetch('/api/calls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        callId: call.id,
+        accountNumber: call.accountNumber,
+        callTo: call.customerPhone,
+        startTime: now.toISOString(),
+        status: 'scheduled',
+        metadata: { aiScript: call.aiScript, priority: call.priority }
+      })
+    }).then(async res => {
+      if (res.ok) {
+        setScheduledCalls(prev => [...prev, call])
+        console.log('Call scheduled successfully', response)
+      } else {
+        console.error('Failed to schedule now', await res.text())
+      }
+    }).catch(err => console.error(err))
+  }
+
+  const startCall = async (call: ScheduledCall) => {
+    try {
+      setStartingCallId(call.id)
+      const payload = {
+        callId: call.id,
+        accountNumber: call.accountNumber,
+        callTo: call.customerPhone,
+        callNow: true,
+        // optional: provide agent ids from server env instead; omit xi_api_key here
+        // agent_id: 'agent_...'
+        // agent_phone_number_id: 'phnum_...'
+      }
+
+      const res = await fetch('/api/calls', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      if (!res.ok) {
+        console.error('Start call failed', await res.text())
+        return
+      }
+
+      // optimistically update UI to in_progress
+      setScheduledCalls((prev) => prev.map((c) => (c.id === call.id ? { ...c, status: 'in_progress' } : c)))
+    } catch (err) {
+      console.error('Start call error', err)
+    } finally {
+      setStartingCallId(null)
+    }
   }
 
   const getStatusBadge = (status: ScheduledCall["status"]) => {
@@ -245,12 +316,29 @@ export function CallScheduler() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="customerName">Customer Name</Label>
-                  <Input
-                    id="customerName"
-                    value={newCall.customerName}
-                    onChange={(e) => setNewCall(prev => ({ ...prev, customerName: e.target.value }))}
-                    placeholder="Enter customer name"
-                  />
+                    <Select
+                      value={newCall.customerId}
+                      onValueChange={(val: any) => {
+                        if (!val) return
+                        const c = customers.find((x) => (x.id === val) || (String(x._id) === String(val)))
+                        if (c) {
+                          setNewCall(prev => ({ ...prev, customerName: c.name || '', customerPhone: c.phone || c.phoneNumber || '', accountNumber: c.accountNumber || '', customerId: c.id ?? String(c._id) }))
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={loadingCustomers ? 'Loading customers...' : 'Select a customer'} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {customers.length === 0 ? (
+                          <SelectItem value="" aria-disabled> No customers </SelectItem>
+                        ) : (
+                          customers.map((c) => (
+                            <SelectItem key={c.id ?? c._id} value={c.id ?? String(c._id)}>{c.name} — {c.phone ?? c.phoneNumber ?? c.accountNumber}</SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
                 </div>
                 
                 <div className="space-y-2">
@@ -421,6 +509,10 @@ export function CallScheduler() {
                   <CheckCircle className="h-4 w-4" />
                   Schedule Follow-up Call
                 </Button>
+                <Button onClick={handleScheduleNow} className="gap-2" variant="secondary">
+                  <Mic className="h-4 w-4" />
+                  Schedule Now
+                </Button>
                 <Button variant="outline" onClick={() => setIsScheduling(false)}>
                   Cancel
                 </Button>
@@ -519,7 +611,7 @@ export function CallScheduler() {
                 
                 <div className="flex-shrink-0">
                   {call.status === "scheduled" && (
-                    <Button size="sm" className="gap-1">
+                    <Button size="sm" className="gap-1" onClick={() => startCall(call)} disabled={startingCallId === call.id}>
                       <Mic className="h-3 w-3" />
                       Start Call
                     </Button>

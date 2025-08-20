@@ -118,21 +118,30 @@ export function AddCustomerForm() {
     setIsLoading(true)
     
     try {
-      // Here you would typically make an API call to save the customer
-      // For now, we'll simulate a successful save
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      console.log("Customer data:", values)
-      
-      toast.success("Customer added successfully!", {
+      const res = await fetch('/api/customers', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
+      })
+
+      console.log('Response:', res)
+
+      const json = await res.json()
+      if (!res.ok) {
+        throw new Error(json?.error || 'Failed to save customer')
+      }
+
+      toast.success('Customer added successfully!', {
         description: `${values.firstName} ${values.lastName} has been added to the database.`,
       })
-      
-      // Navigate back to customers list
-      router.push("/dashboard/customers")
+
+      router.push('/dashboard/customers')
     } catch (error) {
-      toast.error("Failed to add customer", {
-        description: "There was an error adding the customer. Please try again.",
+      console.error(error)
+      toast.error('Failed to add customer', {
+        description: (error as Error)?.message || 'There was an error adding the customer. Please try again.',
       })
     } finally {
       setIsLoading(false)
