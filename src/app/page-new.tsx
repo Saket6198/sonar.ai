@@ -3,6 +3,15 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
+/**
+ * Server-side React component for the app's home (landing) page.
+ *
+ * Checks the current user session; if authenticated, performs a server-side redirect to `/dashboard`.
+ * If no session is present, renders the public landing UI with the app title, brief subtitle, a "Get Started"
+ * card containing a Sign In button (links to `/login`), and a small authentication note.
+ *
+ * @returns The server-rendered React element for the landing page (or triggers a redirect when a session exists).
+ */
 export default async function Home() {
   const session = await auth()
   

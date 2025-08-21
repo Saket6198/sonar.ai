@@ -14,6 +14,17 @@ import { toast } from "sonner";
 import { MagicCard } from "./magic-card";
 import { useTheme } from "next-themes";
 
+/**
+ * Renders a credential-based login form and handles sign-in flow.
+ *
+ * The component displays email/password inputs and a submit button, authenticates
+ * via NextAuth's credentials provider (using `signIn`), shows success/error toasts,
+ * and navigates to `/dashboard` on successful login. While authenticating, the submit
+ * button is disabled and shows a loading label. Also renders a notice that registration
+ * is disabled.
+ *
+ * @returns The JSX element for the login form.
+ */
 export default function LoginForm() {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);

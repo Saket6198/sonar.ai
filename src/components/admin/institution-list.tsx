@@ -3,6 +3,17 @@
 import { useEffect, useState } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 
+/**
+ * Client-side React component that fetches and renders a list of institutions inside a Card.
+ *
+ * Fetches institution data from `/api/admin/institutions` when mounted, stores the result in local state,
+ * and renders each institution's name (bold), address (muted), and id (muted, right-aligned).
+ *
+ * The component expects each institution object to include at least `id`, `name`, and `address`.
+ * Fetch errors are logged to the console; there is no built-in loading indicator or user-facing error UI.
+ *
+ * @returns The institution list rendered as JSX.
+ */
 export default function InstitutionList() {
   const [items, setItems] = useState<any[]>([])
 

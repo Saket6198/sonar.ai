@@ -6,6 +6,19 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 
+/**
+ * Form component that creates a new user via the admin API.
+ *
+ * Renders inputs for email, full name, password/confirm, role, and an optional institution selector.
+ * On mount it loads available institutions from GET /api/admin/institutions. Submitting the form sends a
+ * POST to /api/admin/users with { email, name, password, confirmPassword, role, institutionId }.
+ *
+ * The component manages a `status` state with values: 'idle', 'loading', 'success', and 'error'.
+ * While submitting the submit button is disabled; on success the form fields are cleared and `status`
+ * is set to 'success' (reverting to 'idle' after ~1.5s). Network or non-OK responses set `status` to 'error'.
+ *
+ * @returns A Card-wrapped form JSX element for creating a user.
+ */
 export default function UserForm() {
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')

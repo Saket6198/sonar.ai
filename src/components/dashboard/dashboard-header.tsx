@@ -46,6 +46,17 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+/**
+ * Renders a user avatar that prefers a persisted profile image but falls back to initials.
+ *
+ * On mount the component attempts to fetch profile data from `/api/profile`; if the response
+ * contains a stored `profileImageUrl` it replaces the initial image (derived from
+ * `session.user.image`). The fetch is silent on errors and the component avoids updating state
+ * after it has unmounted.
+ *
+ * @param session - Auth session object (expected to contain `session.user.name`, `session.user.email`, and optionally `session.user.image`)
+ * @returns A JSX avatar element showing the user's image or a single-letter fallback (name, then email, then 'U').
+ */
 function HeaderAvatar({ session }: { session: any }) {
   const [img, setImg] = useState<string | undefined>(session?.user?.image || '')
   const [joined, setJoined] = useState<string | undefined>(undefined)
@@ -111,6 +122,24 @@ const searchData = {
   ]
 }
 
+/**
+ * Top navigation/header for the dashboard.
+ *
+ * Renders the main header containing the sidebar trigger, a searchable command dialog with
+ * grouped results and recent searches, a voice-search toggle (uses the Web Speech API when available),
+ * AI status, notifications, theme toggle, and a user menu including profile, settings, and sign-out.
+ *
+ * Keyboard shortcuts:
+ * - Ctrl/Cmd+K: toggles the search dialog
+ * - Escape: closes the search dialog
+ *
+ * Side effects:
+ * - Navigates using the router when a search or menu action is selected.
+ * - Calls signOut to log the user out.
+ * - Updates local recent search history when selecting searchable items.
+ *
+ * The component reads session data via useSession to populate user information and avatar.
+ */
 export function DashboardHeader() {
   const { data: session } = useSession()
   const router = useRouter()

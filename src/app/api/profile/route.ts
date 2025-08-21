@@ -4,6 +4,19 @@ import { auth } from '@/lib/auth'
 
 const ObjectId = require('mongodb').ObjectId
 
+/**
+ * Updates the authenticated user's profile with provided fields.
+ *
+ * Accepts a JSON body and updates allowed profile fields in MongoDB for the current session user.
+ * Allowed fields: `firstName`, `lastName`, `email`, `phone`, `address`, `city`, `state`, `zipCode`, `bio`, `profileImageUrl`.
+ * - `firstName` and `lastName` are not stored directly; if either is provided the function sets `name` to "`<firstName> <lastName>`" (trimmed).
+ * The handler sets `updatedAt` to the current time and persists the changes to the user's document.
+ *
+ * Responses:
+ * - 200: `{ success: true }` on successful update
+ * - 401: `{ error: 'Unauthorized' }` if there is no authenticated session
+ * - 500: `{ error: 'Internal server error' }` on unexpected failures
+ */
 export async function POST(request: NextRequest) {
   try {
     const session = await auth()
@@ -40,6 +53,20 @@ export async function POST(request: NextRequest) {
   }
 }
 
+/**
+ * GET route handler that returns the authenticated user's profile.
+ *
+ * Authenticates the request and, if authorized, fetches the user document (password excluded)
+ * from the `users` collection. On success returns 200 with a normalized `user` object whose
+ * `id` is the stringified MongoDB `_id` and includes: name, email, role, profileImageUrl,
+ * phone, address, city, state, zipCode, bio, updatedAt, and createdAt.
+ *
+ * Responses:
+ * - 200: { user: { id, name, email, role, profileImageUrl, phone, address, city, state, zipCode, bio, updatedAt, createdAt } }
+ * - 401: { error: 'Unauthorized' } if there is no session
+ * - 404: { error: 'Not found' } if the user document does not exist
+ * - 500: { error: 'Internal server error' } on unexpected errors
+ */
 export async function GET(request: NextRequest) {
   try {
     const session = await auth()

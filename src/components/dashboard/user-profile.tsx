@@ -62,6 +62,22 @@ const profileFormSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
+/**
+ * Renders a two-panel user profile UI with view and edit capabilities.
+ *
+ * Displays the current session user's avatar, name, email, role, joined date, and static status/security indicators.
+ * Provides an editable personal information form (first/last name, email, phone, address, city, state, ZIP, bio)
+ * with validation driven by `profileFormSchema`. Supports:
+ * - Fetching stored profile data from /api/profile on mount to pre-fill the form, avatarUrl, and joined date.
+ * - Submitting profile updates to /api/profile and refreshing the session with updated name/email.
+ * - Uploading a profile image to /api/profile/upload, persisting the returned URL to /api/profile, and updating the session image.
+ * - Toggling between read-only and edit modes, showing inline validation messages, and displaying success/error toasts.
+ * - Signing out and redirecting to /login.
+ *
+ * All network errors are handled internally (toasts are shown) and do not throw to callers.
+ *
+ * @returns The UserProfile React element.
+ */
 export function UserProfile() {
   const { data: session, update } = useSession()
   const [isLoading, setIsLoading] = useState(false)

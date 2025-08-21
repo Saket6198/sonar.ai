@@ -7,6 +7,16 @@ import UserList from '@/components/admin/user-list'
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 
+/**
+ * Server component for the Admin Console page.
+ *
+ * Checks authentication and enforces role-based access (only `superadmin` and
+ * `institution_admin` are allowed). Unauthenticated users are redirected to
+ * `/login`; unauthorized users are redirected to `/dashboard`. When access is
+ * permitted, renders the admin UI for managing institutions and users.
+ *
+ * @returns A React element containing the admin layout, institution and user management forms and lists.
+ */
 export default async function AdminPage() {
   const session = await auth()
   if (!session) redirect('/login')

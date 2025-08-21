@@ -3,6 +3,23 @@ import clientPromise from '@/lib/mongodb'
 import { auth } from '@/lib/auth'
 import bcrypt from 'bcryptjs'
 
+/**
+ * GET handler for listing users with role-based access control.
+ *
+ * Returns a JSON array of users (password excluded). Requires an authenticated session:
+ * - superadmin: may list all users or filter by `institutionId` query parameter.
+ * - institution_admin: may list only users belonging to the admin's associated `institutionId`; if the admin has no associated institution, returns an empty array.
+ *
+ * Query parameters:
+ * - `institutionId` (optional): when provided and the requester is superadmin, restricts results to that institution.
+ *
+ * Responses:
+ * - 200: JSON array of user objects; each user includes an `id` string derived from `_id`.
+ * - 401: `{ error: "Unauthorized" }` when no session is present.
+ *
+ * Notes:
+ * - Password fields are excluded from the returned documents.
+ */
 export async function GET(req: Request) {
   const session = await auth()
   if (!session) return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
@@ -31,6 +48,17 @@ export async function GET(req: Request) {
   return NextResponse.json(users.map(u => ({ ...u, id: u._id?.toString() })))
 }
 
+/**
+ * Create a new user (admin endpoint).
+ *
+ * Accepts a JSON body with at least `email`, `password`, and optional `name`, `role`, and `institutionId`.
+ * Authorization:
+ * - `superadmin` may create users of any role and any institution.
+ * - `institution_admin` may only create users with role `'user'` for their own `institutionId`.
+ * Returns 401 if the caller is not authenticated, 403 if the caller is not permitted to create the requested user, and 400 if a user with the same email already exists.
+ *
+ * Response: On success returns a JSON object with the created user's `id`, `email`, `name`, `role`, and `institutionId`.
+ */
 export async function POST(req: Request) {
   const session = await auth()
   if (!session) return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })

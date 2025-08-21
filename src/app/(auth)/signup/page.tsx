@@ -1,3 +1,11 @@
+/**
+ * Renders the Signup page UI.
+ *
+ * Currently displays a centered "Registration Disabled" card with guidance to contact an administrator
+ * and a link to the login page. The component does not provide an active signup form or submit behavior.
+ *
+ * @returns The signup page JSX element.
+ */
 export default function Signup() {
     // const [formData, setFormData] = useState({
     //     name: "",

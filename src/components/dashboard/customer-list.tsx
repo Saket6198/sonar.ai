@@ -158,6 +158,19 @@ const getRiskBadge = (riskLevel: Customer["riskLevel"]) => {
   )
 }
 
+/**
+ * CustomerList dashboard component.
+ *
+ * Renders a searchable, filterable customer dashboard for loan accounts. On mount it loads customer data from `/api/customers` (initial UI seeded with in-file mock data), and exposes:
+ * - text search across name, email, account number, and phone,
+ * - status and risk-level filters with a "clear filters" action,
+ * - summary statistics (total/filtered counts, current/overdue/high-risk counts),
+ * - a table of customers showing account, loan/outstanding amounts, days past due, status, risk, last contact, and per-row actions (schedule call, send email, edit, delete).
+ *
+ * The component reflects loading and error states from the data fetch and shows a no-results view when filters produce no matches.
+ *
+ * @returns The CustomerList React element.
+ */
 export function CustomerList() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [searchQuery, setSearchQuery] = useState("")
