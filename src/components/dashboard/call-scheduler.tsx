@@ -47,6 +47,17 @@ interface ScheduledCall {
   daysPastDue?: number
   lastPaymentDate?: string
 }
+/**
+ * Renders the call scheduler UI for creating, listing, and starting AI-powered customer follow-up calls.
+ *
+ * This client-side React component loads customers and existing scheduled calls on mount, provides a form
+ * to schedule a call for a selected customer (either for a future date/time or immediately), and lists
+ * scheduled calls with UI controls to start them. Scheduling actions POST call data to /api/calls; starting
+ * a call sends a start request and optimistically updates the call status to `in_progress`. The component
+ * validates required inputs before scheduling and disables the Start action while a start request is in progress.
+ *
+ * @returns A JSX element containing the scheduling form and the list of scheduled calls.
+ */
 export function CallScheduler() {
   const [scheduledCalls, setScheduledCalls] = useState<ScheduledCall[]>([])
   const [customers, setCustomers] = useState<any[]>([])

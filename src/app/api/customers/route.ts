@@ -2,6 +2,23 @@ import { NextRequest, NextResponse } from 'next/server'
 import clientPromise from '@/lib/mongodb'
 import { auth } from '@/lib/auth'
 
+/**
+ * Returns a list of customers visible to the current session user.
+ *
+ * For unauthenticated requests this returns an empty array (200). If the
+ * authenticated user has role `superadmin`, all customers are returned; for
+ * other users the caller's institutionId is looked up in the `users` collection
+ * and only customers matching that institution are returned. Each customer is
+ * normalized to a sanitized shape with `id`, `name`, `email`, `phone`,
+ * `accountNumber`, numeric defaults for `loanAmount`, `outstandingAmount`,
+ * `daysPastDue`, ISO-serialized `lastContactDate` (or `null`), `status`,
+ * `riskLevel`, and `institutionId`.
+ *
+ * On unexpected failures the endpoint responds with a 500 and an error object.
+ *
+ * @returns A NextResponse containing an array of normalized customer objects,
+ *          or an error object with status 500 on internal errors.
+ */
 export async function GET() {
   try {
     const session = await auth()
@@ -57,6 +74,24 @@ export async function GET() {
   }
 }
 
+/**
+ * Creates a new customer record from the JSON body and inserts it into the `customers` collection.
+ *
+ * Accepts a JSON payload with customer fields (examples): `firstName`, `lastName`, `phone` (required), `email`, `address`, `city`, `state`, `zipCode`, `accountNumber`, `loanType`, `loanAmount`, `interestRate`, `loanTerm`, `monthlyPayment`, `startDate`, `riskLevel`, `notes`, and (for superadmins) `institutionId`.
+ *
+ * Behavior:
+ * - Requires an authenticated session. Superadmins may set `institutionId` on the created record; non-superadmins will have their `institutionId` derived from their user document and will be forbidden if none exists.
+ * - Normalizes numeric fields (`loanAmount`, `interestRate`, `loanTerm`, `monthlyPayment`) to numbers and parses `startDate` to a Date (or null).
+ * - Sets `createdAt` and `updatedAt` timestamps.
+ *
+ * Responses:
+ * - 201: { success: true, id } on successful creation
+ * - 400: { error: 'Missing required fields' } when required inputs are absent, or { error: 'Invalid request', details } for malformed requests
+ * - 401: { error: 'Unauthorized' } when no session is present
+ * - 403: { error: 'User not associated with an institution' } when a non-superadmin user lacks an institution
+ * - 409: { error: 'Customer already exists' } for duplicate key errors (e.g., unique phone)
+ * - 500: { error: 'Database error', details } for other insertion failures
+ */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()

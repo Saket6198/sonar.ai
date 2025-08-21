@@ -88,6 +88,16 @@ const formSchema = z.object({
   notes: z.string().optional(),
 })
 
+/**
+ * Renders a multi-section form for creating a new customer and their loan record.
+ *
+ * The component manages form state and validation (React Hook Form + Zod), fetches available
+ * institutions for an optional institution selector, and auto-calculates the monthly payment
+ * when loan amount, term, or interest rate change. On submit it normalizes the sentinel
+ * institution value (`'__none'` → undefined) and POSTs the payload to `/api/customers`.
+ * Successful saves show a success toast and navigate to `/dashboard/customers`; failures show
+ * an error toast. The component also exposes local loading state to prevent duplicate submissions.
+ */
 export function AddCustomerForm() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)

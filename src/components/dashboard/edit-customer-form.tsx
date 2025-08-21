@@ -50,6 +50,14 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
+/**
+ * Client-side form component for editing an existing customer.
+ *
+ * Renders a validated, pre-filled form for the customer identified by `id`, loads available institutions for the optional institution selector, and submits updates via a PUT request. On mount the component fetches the customer's data and populates form fields (splitting a full name into `firstName` / `lastName`, formatting `startDate`, mapping `remarks` → `notes`). On submit it normalizes the institution sentinel value and parses numeric fields before sending the request; on success it navigates to the customers list and shows a success toast, on failure it shows an error toast.
+ *
+ * @param id - The customer ID to load and edit.
+ * @returns A JSX element containing the edit form.
+ */
 export default function EditCustomerForm({ id }: { id: string }) {
   const router = useRouter()
   const [loading, setLoading] = useState(true)

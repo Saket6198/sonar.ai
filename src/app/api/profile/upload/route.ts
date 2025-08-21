@@ -2,6 +2,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import cloudinary from "@/lib/cloudinary";
 
+/**
+ * Handle POST requests to upload an image for the authenticated user.
+ *
+ * Accepts multipart/form-data with the uploaded file provided in the `file` field (or `image` for legacy clients).
+ * Requires an authenticated session with a user ID; returns 401 if the user is not authenticated.
+ *
+ * On success uploads the file to Cloudinary (stored under folder `sonar-ai` with a `userId_timestamp` public ID)
+ * and applies transformations to limit dimensions to 1080x1080 and use automatic quality/format selection.
+ *
+ * Successful response (HTTP 200) JSON shape:
+ * {
+ *   url: string,       // secure URL of the uploaded image
+ *   imageUrl: string,  // same as `url`
+ *   publicId: string,  // Cloudinary public_id
+ *   width: number,     // resulting image width
+ *   height: number     // resulting image height
+ * }
+ *
+ * Error responses:
+ * - 401 Unauthorized: { error: "Unauthorized" } when no session/user ID is present
+ * - 400 Bad Request: { error: "No file uploaded" } when no file field is provided
+ * - 500 Internal Server Error: { error: "Failed to upload image", details?: string } on upload/processing failures
+ *
+ * @param request - NextRequest containing multipart/form-data with `file` (preferred) or `image`
+ * @returns A NextResponse with JSON payload as described above
+ */
 export async function POST(request: NextRequest) {
   try {
     // reuse the project's auth helper which returns the session

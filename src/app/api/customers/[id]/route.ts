@@ -4,6 +4,19 @@ import { auth } from '@/lib/auth'
 
 const ObjectId = require('mongodb').ObjectId
 
+/**
+ * Retrieve a single customer by id with access control and return a sanitized JSON representation.
+ *
+ * Authenticates the caller, looks up the customer document by the path parameter `id`, and enforces
+ * institution-level access for non-superadmin users (requester must belong to the same institution
+ * as the customer). On success returns a normalized customer object (id, name, contact, loan details,
+ * address, institutionId, timestamps). Responds with appropriate HTTP status codes for missing id,
+ * authentication failures, forbidden access, not found, and server errors.
+ *
+ * @param context - Next.js route context; expects context.params.id to contain the customer id path parameter.
+ * @returns A NextResponse containing the customer JSON on success or an error object with HTTP status codes:
+ * 200 (OK), 400 (Missing id), 401 (Unauthorized), 403 (Forbidden), 404 (Not found), 500 (Internal server error).
+ */
 export async function GET(req: NextRequest, context: any) {
   try {
     const session = await auth()
@@ -59,6 +72,32 @@ export async function GET(req: NextRequest, context: any) {
   }
 }
 
+/**
+ * Updates a single customer by id with role- and institution-based access control.
+ *
+ * Accepts a JSON body with any of the updatable fields (firstName, lastName, email, phone,
+ * address, city, state, zipCode, accountNumber, loanType, loanAmount, interestRate, loanTerm,
+ * monthlyPayment, startDate, riskLevel, notes). If firstName/lastName are provided the customer's
+ * `name` is recomposed; `phone` is mirrored to `phoneNumber`; `notes` is stored as `remarks`;
+ * `startDate` (if truthy) is converted to a Date. `updatedAt` is set to the current time.
+ *
+ * Access control:
+ * - Requests require an authenticated session.
+ * - Users with role `superadmin` may update any customer and may set `institutionId` in the body.
+ * - Non-superadmin users may only update customers whose `institutionId` matches the user's
+ *   institutionId.
+ *
+ * Responses (JSON NextResponse):
+ * - 200: { success: true, updated: true } when a document was modified, or { success: true, updated: false } when no fields changed.
+ * - 400: missing `id` path parameter.
+ * - 401: unauthorized (no session).
+ * - 403: forbidden (access denied due to institution mismatch or missing user institution).
+ * - 404: customer not found.
+ * - 500: internal server error.
+ *
+ * @param req - Incoming Next.js request containing the JSON body of updates.
+ * @param context - Route context; must include params.id (the customer _id) in context.params.
+ */
 export async function PUT(req: NextRequest, context: any) {
   try {
     const session = await auth()
@@ -126,6 +165,21 @@ export async function PUT(req: NextRequest, context: any) {
   }
 }
 
+/**
+ * Deletes a customer document by id, enforcing role- and institution-based access control.
+ *
+ * Deletes the customer with the ObjectId provided in `context.params.id`. Request must be authenticated; a user with role `superadmin` may delete any customer, while non-superadmin users may only delete customers that belong to the same `institutionId` as the requester.
+ *
+ * Behavior:
+ * - Returns 200 with `{ success: true }` when the deletion succeeds.
+ * - Returns 400 if `context.params.id` is missing.
+ * - Returns 401 if the request is unauthenticated.
+ * - Returns 403 if the authenticated user is not permitted to delete the target customer.
+ * - Returns 404 if no customer with the given id exists.
+ * - Returns 500 for unexpected server errors.
+ *
+ * @param context - API route context; expects `context.params.id` to contain the customer's ObjectId string.
+ */
 export async function DELETE(req: NextRequest, context: any) {
   try {
     const session = await auth()

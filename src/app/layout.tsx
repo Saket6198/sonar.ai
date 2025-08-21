@@ -28,6 +28,15 @@ export const metadata: Metadata = {
   description: "Professional voice-driven AI system for customer relationship management and automated calling",
 };
 
+/**
+ * Root layout component that wraps the app with global providers, fonts, and toasts.
+ *
+ * Renders the top-level HTML scaffold (<html lang="en"> and <body>) and applies global font CSS variables
+ * to the body. Wraps children with ThemeProvider and AuthProvider and mounts a Toaster (top-right, dark).
+ *
+ * @param children - The page or app content to be rendered inside the layout; will receive theme and auth contexts.
+ * @returns The root JSX layout for the application.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{

@@ -11,6 +11,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+/**
+ * Renders a client-side registration panel that displays a "Registration Disabled" notice and a link to the login page.
+ *
+ * The component intentionally provides a static informational UI (no interactive signup form or submission logic).
+ *
+ * @returns The JSX element for the disabled-registration notice and a "Go to Login" link.
+ */
 export default function SignupForm() {
     // Signups are restricted — render a static notice instead of the form.
 //     const [formData, setFormData] = useState({

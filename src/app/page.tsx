@@ -144,6 +144,16 @@ const features = [
   },
 ];
 
+/**
+ * Next.js page component that renders the SonarAI marketing homepage.
+ *
+ * Composes header, hero, features, benefits, testimonials, CTA with a globe
+ * illustration, and footer using the project's UI components and data-driven
+ * feature arrays. The component is purely presentational and contains no
+ * data fetching or side effects.
+ *
+ * @returns The homepage JSX element for SonarAI.
+ */
 export default function HomePage() {
   return (
     <div className="font-[Poppins] w-full min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
