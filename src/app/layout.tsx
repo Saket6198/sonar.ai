@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Sonar AI - Voice-Driven CRM",
   description: "Professional voice-driven AI system for customer relationship management and automated calling",
 };
