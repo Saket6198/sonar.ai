@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -24,7 +26,6 @@ import {
   ScrollVelocityRow,
 } from "@/components/scroll-based-velocity";
 import { Globe } from "@/components/globe";
-import { InteractiveHoverButton } from "@/components/interactive-hover-button";
 
 const feature = [
   {
@@ -42,12 +43,7 @@ const feature = [
     name: "Multi-Language Support",
     description:
       "Serve customers in their preferred language. Our AI agents support English, Hindi and more.",
-    background: (
-      <img
-        src="/lang.gif"
-        className="absolute -top-40 opacity-40 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105"
-      />
-    ),
+    background: <img src="/lang.gif" className="absolute -top-40 opacity-40" />,
     className: "lg:col-start-1 lg:col-end-2 lg:row-start-1 lg:row-end-3",
   },
   {
@@ -55,9 +51,7 @@ const feature = [
     name: "Instant Response Time",
     description:
       "Zero wait times with immediate, accurate responses to customer queries 24/7.",
-    background: (
-      <img className="absolute -right-20 -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105" />
-    ),
+    background: <img className="absolute -right-20 -top-20 opacity-60" />,
     className:
       "lg:col-start-1 lg:col-end-2 lg:row-start-3 lg:row-end-4 border-gray-300",
   },
@@ -66,9 +60,7 @@ const feature = [
     name: "Unlimited Scalability",
     description:
       "Handle thousands of calls simultaneously without hiring more staff or infrastructure.",
-    background: (
-      <img className="absolute -right-20 -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105" />
-    ),
+    background: <img className="absolute -right-20 -top-20 opacity-60" />,
     className: "lg:col-start-3 lg:col-end-3 lg:row-start-1 lg:row-end-2",
   },
   {
@@ -80,7 +72,7 @@ const feature = [
       <img
         src="/twilio.png"
         alt="Twilio"
-        className="absolute -top-20 opacity-60 transform transition-all duration-300 ease-out will-change-transform group-hover:scale-105"
+        className="absolute -top-20 opacity-60"
       />
     ),
     className: "lg:col-start-3 lg:col-end-3 lg:row-start-2 lg:row-end-4",
@@ -146,12 +138,11 @@ const features = [
 
 export default function HomePage() {
   return (
-    <div className="font-[Poppins] w-full min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
+    <div className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl flex h-16 items-center justify-between">
-            <div className="flex items-center space-x-2">
+        <div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <AudioLines className="h-4 w-4" />
             </div>
@@ -163,13 +154,13 @@ export default function HomePage() {
           <nav className="hidden md:flex items-center space-x-6">
             <a
               href="#features"
-              className="text-sm font-manrope hover:text-violet-300 transition-colors"
+              className="text-sm font-manrope hover:text-primary transition-colors"
             >
               Features
             </a>
             <a
               href="#benefits"
-              className="text-sm font-manrope hover:text-violet-300 transition-colors"
+              className="text-sm font-manrope hover:text-primary transition-colors"
             >
               Benefits
             </a>
@@ -178,17 +169,17 @@ export default function HomePage() {
           <div className="flex items-center space-x-5">
             <AnimatedThemeToggler />
             <Link href="/login">
+              <Button className="font-manrope">Login</Button>
             </Link>
           </div>
-  </div>
-  </div>
+        </div>
       </header>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
 
-  <div className="w-full relative px-4 sm:px-6 lg:px-8">
+        <div className="container relative px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <AnimatedShinyText className="inline-flex items-center justify-center px-4 py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
               AI-Powered Customer Support
@@ -218,7 +209,7 @@ export default function HomePage() {
 
       {/* Features Section */}
       <section id="features" className="py-16 sm:py-24 bg-muted/30">
-  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
               Intelligent Customer Support Features
@@ -236,26 +227,24 @@ export default function HomePage() {
 
       {/* Benefits Section */}
       <section id="benefits" className="py-16 sm:py-24">
-        <div className="container px-4 sm:px-6 lg:px-8">
-          <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
-            <ScrollVelocityRow baseVelocity={10} direction={1}>
-              INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
-            </ScrollVelocityRow>
-            <ScrollVelocityRow baseVelocity={10} direction={-1}>
-              CONTEXTUAL • MULTILINGUAL • INTUITIVE • SECURE •
-            </ScrollVelocityRow>
-          </ScrollVelocityContainer>
-          <BentoGrid className="lg:grid-rows-3 border-gray-300">
-            {feature.map((featur) => (
-              <BentoCard key={featur.name} {...featur} />
-            ))}
-          </BentoGrid>
-        </div>
+        <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
+          <ScrollVelocityRow baseVelocity={10} direction={1}>
+            INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
+          </ScrollVelocityRow>
+          <ScrollVelocityRow baseVelocity={10} direction={-1}>
+            CONTEXTUAL • MULTILINGUAL • INTUITIVE • SECURE •
+          </ScrollVelocityRow>
+        </ScrollVelocityContainer>
+        <BentoGrid className="lg:grid-rows-3 border-gray-300">
+          {feature.map((featur) => (
+            <BentoCard key={featur.name} {...featur} />
+          ))}
+        </BentoGrid>
       </section>
 
       {/* Testimonials Section */}
       <section id="testimonials" className="py-16 sm:py-24 bg-muted/30">
-  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
               Trusted by Industry Leaders
@@ -366,7 +355,7 @@ export default function HomePage() {
 
       {/* CTA Section */}
       <section className="py-16 sm:py-24 relative overflow-hidden">
-  <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="mx-auto max-w-2xl text-center mb-32 sm:mb-40 lg:mb-48">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl mb-4 sm:mb-6">
               Ready to Transform Your Customer Support?
@@ -392,7 +381,7 @@ export default function HomePage() {
       </section>
       {/* Footer */}
       <footer className="border-t bg-muted/30">
-  <div className="container mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className="container py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
             <div className="space-y-4 sm:col-span-2 md:col-span-1">
               <div className="flex items-center space-x-2">SonarAI</div>
