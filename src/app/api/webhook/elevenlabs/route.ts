@@ -38,13 +38,6 @@ export async function POST(request: NextRequest) {
 
     const callRecord = await callRecordModel.create(callData);
 
-    console.log(
-      `Call record saved for external number: ${callData.externalNumber}`
-    );
-    console.log("Call Summary:", callData.callSummaryTitle);
-    console.log("Duration:", callData.callDurationSecs, "seconds");
-    console.log("Termination Reason:", callData.terminationReason);
-
     return NextResponse.json(
       { message: "Webhook received and data saved successfully" },
       { status: 200 }
