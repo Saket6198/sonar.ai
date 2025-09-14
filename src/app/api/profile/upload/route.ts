@@ -6,10 +6,10 @@ export async function POST(request: NextRequest) {
   try {
     // reuse the project's auth helper which returns the session
     const session = await auth();
-    console.log('Upload session check:', { session: !!session, user: !!session?.user, id: session?.user?.id });
+    // console.log('Upload session check:', { session: !!session, user: !!session?.user, id: session?.user?.id });
 
     if (!session?.user?.id) {
-      console.log('No session or user ID, returning 401');
+      // console.log('No session or user ID, returning 401');
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }

@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -15,7 +15,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar"
+} from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   Users,
@@ -33,11 +33,12 @@ import {
   Headphones,
   Activity,
   Bell,
-  LogOut
-} from "lucide-react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { signOut } from "next-auth/react"
+  LogOut,
+  PhoneForwarded,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 
 const navigation = [
   {
@@ -50,8 +51,16 @@ const navigation = [
     icon: Users,
     children: [
       { title: "All Customers", icon: Users, href: "/dashboard/customers" },
-      { title: "Add Customer", icon: UserPlus, href: "/dashboard/customers/add" },
-      { title: "Customer Groups", icon: Database, href: "/dashboard/customers/groups" },
+      {
+        title: "Add Customer",
+        icon: UserPlus,
+        href: "/dashboard/customers/add",
+      },
+      {
+        title: "Customer Groups",
+        icon: Database,
+        href: "/dashboard/customers/groups",
+      },
     ],
   },
   {
@@ -59,18 +68,43 @@ const navigation = [
     icon: Phone,
     children: [
       { title: "Active Calls", icon: PhoneCall, href: "/dashboard/calls" },
-      { title: "Schedule Call", icon: Calendar, href: "/dashboard/calls/schedule" },
-      { title: "Call History", icon: Clock, href: "/dashboard/calls/history" },
-      { title: "Voice Settings", icon: Mic, href: "/dashboard/calls/voice-settings" },
+      {
+        title: "Schedule Call",
+        icon: Calendar,
+        href: "/dashboard/calls/schedule",
+      },
+      { title: "Call History", icon: Clock, href: "/dashboard/call-history" },
+      {
+        title: "Voice Settings",
+        icon: Mic,
+        href: "/dashboard/calls/voice-settings",
+      },
     ],
+  },
+  {
+    title: "Batch Calling",
+    icon: PhoneForwarded,
+    href: "/dashboard/batch-calls",
   },
   {
     title: "AI Assistant",
     icon: Bot,
     children: [
-      { title: "AI Performance", icon: Activity, href: "/dashboard/ai/performance" },
-      { title: "Voice Training", icon: Headphones, href: "/dashboard/ai/training" },
-      { title: "Conversation Analytics", icon: BarChart3, href: "/dashboard/ai/analytics" },
+      {
+        title: "AI Performance",
+        icon: Activity,
+        href: "/dashboard/ai/performance",
+      },
+      {
+        title: "Voice Training",
+        icon: Headphones,
+        href: "/dashboard/ai/training",
+      },
+      {
+        title: "Conversation Analytics",
+        icon: BarChart3,
+        href: "/dashboard/ai/analytics",
+      },
     ],
   },
   {
@@ -88,14 +122,14 @@ const navigation = [
     icon: Settings,
     href: "/dashboard/settings",
   },
-]
+];
 
 export function DashboardSidebar() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const handleSignOut = async () => {
-    await signOut({ redirectTo: "/login" })
-  }
+    await signOut({ redirectTo: "/login" });
+  };
 
   return (
     <Sidebar className="border-r">
@@ -110,7 +144,7 @@ export function DashboardSidebar() {
           </div>
         </div>
       </SidebarHeader>
-      
+
       <SidebarContent>
         <ScrollArea className="flex-1">
           <SidebarMenu>
@@ -164,7 +198,7 @@ export function DashboardSidebar() {
           </SidebarMenu>
         </ScrollArea>
       </SidebarContent>
-      
+
       <SidebarFooter className="p-4">
         <Separator className="mb-4" />
         <Button
@@ -177,5 +211,5 @@ export function DashboardSidebar() {
         </Button>
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }
