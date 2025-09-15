@@ -9,7 +9,6 @@ const CallRecordSchema: Schema = new Schema(
     conversationId: {
       type: String,
       required: true,
-      unique: true,
     },
     agentId: {
       type: String,
