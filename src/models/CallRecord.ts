@@ -58,6 +58,10 @@ const CallRecordSchema: Schema = new Schema(
         },
       },
     ],
+    batchCall: {
+      type: Boolean,
+      default: false,
+    },
     createdAt: {
       type: Date,
       default: Date.now,

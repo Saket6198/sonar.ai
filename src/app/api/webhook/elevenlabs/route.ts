@@ -45,7 +45,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Error processing webhook:", error);
     return NextResponse.json(
-      { message: "Error processing webhook" },
+      {
+        message: "Error processing webhook",
+        error: error instanceof Error ? error.message : "Unknown error",
+        timestamp: new Date().toISOString(),
+      },
       { status: 500 }
     );
   }
