@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import callRecordModel from "@/models/CallRecord";
+import { Customer } from "@/models/Customer";
+import { record } from "zod";
 
 export async function GET(request: NextRequest, ctx: any) {
   try {
@@ -17,6 +19,11 @@ export async function GET(request: NextRequest, ctx: any) {
       .sort({ createdAt: -1 }) // Sort by latest first
       .lean();
 
+    const customerDetails = await Customer.find({
+      phoneNumber: callRecords.map((record) => record.externalNumber),
+    })
+    console.log(customerDetails);
+
     if (callRecords.length === 0) {
       return NextResponse.json(
         {
@@ -31,6 +38,7 @@ export async function GET(request: NextRequest, ctx: any) {
 
     const response = {
       transcriptSummary: latestRecord.transcriptSummary,
+      customerDetail: customerDetails, 
     };
 
     return NextResponse.json(response, { status: 200 });
