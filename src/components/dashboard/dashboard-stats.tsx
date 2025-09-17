@@ -1,4 +1,6 @@
+"use client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useEffect, useState } from 'react'
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -27,6 +29,38 @@ interface DashboardStatsProps {
 }
 
 export function DashboardStats({ stats }: DashboardStatsProps) {
+  const [customersCount, setCustomersCount] = useState<number | null>(null)
+  const [customersLoading, setCustomersLoading] = useState(false)
+  const [customersError, setCustomersError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    setCustomersLoading(true)
+    fetch('/api/customers')
+      .then((r) => r.json())
+      .then((data) => {
+        if (!mounted) return
+        // If API returns an array, use its length; if it returns { count }, use that
+        if (Array.isArray(data)) {
+          setCustomersCount(data.length)
+        } else if (typeof data === 'object' && data !== null && 'count' in data) {
+          setCustomersCount(Number(data.count) || 0)
+        } else {
+          // fallback: try to parse length property
+          setCustomersCount((data && (data.length ?? null)) || 0)
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load customers', err)
+        if (mounted) setCustomersError('Failed to load customers')
+      })
+      .finally(() => {
+        if (mounted) setCustomersLoading(false)
+      })
+
+    return () => { mounted = false }
+  }, [])
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {/* Total Customers */}
@@ -36,11 +70,30 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           <Users className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats.totalCustomers.toLocaleString()}</div>
+          <div className="text-2xl font-bold">
+            {customersLoading ? (
+              '...'
+            ) : customersError ? (
+              'N/A'
+            ) : customersCount !== null ? (
+              customersCount.toLocaleString()
+            ) : (
+              stats.totalCustomers.toLocaleString()
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-green-500" />
-              +{stats.monthlyGrowth}% from last month
+              {stats.monthlyGrowth > 0 ? (
+                <TrendingUp className="h-3 w-3 text-green-500" />
+              ) : stats.monthlyGrowth < 0 ? (
+                <TrendingDown className="h-3 w-3 text-red-500" />
+              ) : (
+                <TrendingUp className="h-3 w-3 text-muted-foreground" />
+              )}
+              <span className={stats.monthlyGrowth > 0 ? 'text-green-500' : stats.monthlyGrowth < 0 ? 'text-red-500' : ''}>
+                {stats.monthlyGrowth > 0 ? `+${stats.monthlyGrowth}%` : `${stats.monthlyGrowth}%`}
+              </span>
+              <span className="ml-1 text-muted-foreground">from last month</span>
             </span>
           </p>
         </CardContent>
