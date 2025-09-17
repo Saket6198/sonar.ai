@@ -1,5 +1,16 @@
 import mongoose from "mongoose";
 
+export interface ICustomer {
+  name: string;
+  email: string;
+  accountNumber: string;
+  address: string;
+  phoneNumber: string;
+  loanType: string;
+  accountType: string;
+  remarks?: string;
+}
+
 const customerSchema = new mongoose.Schema(
   {
     name: {
@@ -42,4 +53,4 @@ const customerSchema = new mongoose.Schema(
   }
 );
 
-export const Customer = mongoose.model("Customer", customerSchema);
+export const Customer = mongoose.models.Customer || mongoose.model<ICustomer>("Customer", customerSchema);
