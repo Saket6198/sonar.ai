@@ -19,10 +19,18 @@ export async function GET(request: NextRequest, ctx: any) {
       .sort({ createdAt: -1 }) // Sort by latest first
       .lean();
 
-    const customerDetails = await Customer.find({
-      phoneNumber: callRecords.map((record) => record.externalNumber),
-    })
-    console.log(customerDetails);
+    // Build a list of candidate phone numbers to match customer records.
+    // Some records may be stored with or without the +91 prefix, so include both variants.
+    const externalNumbers = callRecords.map((record) => record.externalNumber).filter(Boolean);
+    const candidates = new Set<string>();
+    for (const n of externalNumbers) {
+      candidates.add(n);
+      if (n.startsWith("+91")) candidates.add(n.replace(/^\+91/, ""));
+      else candidates.add("+91" + n);
+    }
+
+    const customerDetails = await Customer.find({ phoneNumber: { $in: Array.from(candidates) } }).lean();
+    console.log('customerDetails', customerDetails);
 
     if (callRecords.length === 0) {
       return NextResponse.json(
@@ -36,10 +44,24 @@ export async function GET(request: NextRequest, ctx: any) {
 
     const latestRecord = callRecords[0] as any;
 
+    const customer = customerDetails && customerDetails.length > 0 ? customerDetails[0] as any : null;
+
     const response = {
       transcriptSummary: latestRecord.transcriptSummary,
-      customerDetail: customerDetails, 
+      name: customer?.name ?? null,
+      email: customer?.email ?? null,
+      address: customer?.address ?? null,
+      accountNumber: customer?.accountNumber ?? null,
+      loanType: customer?.loanType ?? null,
+      // Numeric/optional loan fields: default to null when missing
+      loanAmount: customer?.loanAmount ?? null,
+      interestRate: customer?.interestRate ?? null,
+      startDate: customer?.startDate ?? null,
+      monthlyPayment: customer?.monthlyPayment ?? null,
+      loanTerm: customer?.loanTerm ?? null,
     };
+
+    console.log(response);
 
     return NextResponse.json(response, { status: 200 });
   } catch (error) {

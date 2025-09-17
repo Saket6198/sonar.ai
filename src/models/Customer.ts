@@ -9,6 +9,7 @@ export interface ICustomer {
   loanType: string;
   accountType: string;
   remarks?: string;
+  loanAmount?: number;
 }
 
 const customerSchema = new mongoose.Schema(
@@ -46,6 +47,11 @@ const customerSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    loanAmount: { type: Number, default: 0 },
+    interestRate: { type: Number, default: 0 },
+    loanTerm: { type: Number, default: 0 },
+    monthlyPayment: { type: Number, default: 0 },
+    startDate: { type: Date, default: null },
   },
   {
     timestamps: true,
@@ -53,4 +59,6 @@ const customerSchema = new mongoose.Schema(
   }
 );
 
-export const Customer = mongoose.models.Customer || mongoose.model<ICustomer>("Customer", customerSchema);
+export const Customer =
+  mongoose.models.Customer ||
+  mongoose.model<ICustomer>("Customer", customerSchema);
