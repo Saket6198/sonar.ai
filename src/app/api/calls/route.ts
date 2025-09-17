@@ -35,9 +35,9 @@ export async function POST(request: NextRequest) {
 
     // If immediate outbound call requested, invoke ElevenLabs
     if (body.callNow) {
-      const apiKey = "sk_39b62761e29556ae15db63963cf1b539f0edadfb974a3be8"
-      const agentId = "agent_2001k2t13hnkf20a41hyjkxa9gvc"
-      const agentPhoneId = "phnum_2801k5774atbfvnbnpc7s6yh4enp"
+      const apiKey = "sk_0e71c0eac2094edd212b1eb2d31add65fddf576c6575e887"
+      const agentId = "agent_3401k56zfybren8tfhewv59zvzrm"
+      const agentPhoneId = "phnum_0201k5bjgftsfqqtqjdge0c7xj4f"
       const toNumber = body.to_number || body.toNumber || body.callTo
 
       if (!apiKey || !agentId || !agentPhoneId) {
