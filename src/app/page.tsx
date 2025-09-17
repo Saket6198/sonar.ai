@@ -140,7 +140,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="mx-auto justify-center flex sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -176,7 +176,7 @@ export default function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-16 sm:py-24 lg:py-32">
+      <section className="mx-auto justify-center flex relative overflow-hidden py-16 sm:py-24 lg:py-32">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
 
         <div className="container relative px-4 sm:px-6 lg:px-8">
@@ -209,7 +209,7 @@ export default function HomePage() {
 
       {/* Features Section */}
       <section id="features" className="py-16 sm:py-24 bg-muted/30">
-        <div className="container px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto justify-center flex-col container px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
               Intelligent Customer Support Features
@@ -226,7 +226,7 @@ export default function HomePage() {
       </section>
 
       {/* Benefits Section */}
-      <section id="benefits" className="py-16 sm:py-24">
+      <section id="benefits" className="py-16 sm:py-24 mx-auto justify-center p-10">
         <ScrollVelocityContainer className="text-4xl md:text-7xl font-bold mb-5">
           <ScrollVelocityRow baseVelocity={10} direction={1}>
             INTELLIGENT • AUTOMATED • SEAMLESS • SCALABLE •
@@ -243,7 +243,7 @@ export default function HomePage() {
       </section>
 
       {/* Testimonials Section */}
-      <section id="testimonials" className="py-16 sm:py-24 bg-muted/30">
+      <section id="testimonials" className="py-16 sm:py-24 bg-muted/30 mx-auto justify-center flex">
         <div className="container px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 sm:mb-16">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl">
@@ -354,7 +354,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-24 relative overflow-hidden">
+      <section className="py-16 sm:py-24 relative overflow-hidden mx-auto justify-center flex">
         <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="mx-auto max-w-2xl text-center mb-32 sm:mb-40 lg:mb-48">
             <h2 className="font-geist text-2xl sm:text-3xl font-bold tracking-tight lg:text-4xl mb-4 sm:mb-6">
@@ -380,7 +380,7 @@ export default function HomePage() {
         </div>
       </section>
       {/* Footer */}
-      <footer className="border-t bg-muted/30">
+      <footer className="border-t bg-muted/30 mx-auto justify-center flex">
         <div className="container py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
             <div className="space-y-4 sm:col-span-2 md:col-span-1">
