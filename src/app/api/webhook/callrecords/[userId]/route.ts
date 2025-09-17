@@ -21,7 +21,9 @@ export async function GET(request: NextRequest, ctx: any) {
 
     // Build a list of candidate phone numbers to match customer records.
     // Some records may be stored with or without the +91 prefix, so include both variants.
-    const externalNumbers = callRecords.map((record) => record.externalNumber).filter(Boolean);
+    const externalNumbers = callRecords
+      .map((record) => record.externalNumber)
+      .filter(Boolean);
     const candidates = new Set<string>();
     for (const n of externalNumbers) {
       candidates.add(n);
@@ -29,8 +31,10 @@ export async function GET(request: NextRequest, ctx: any) {
       else candidates.add("+91" + n);
     }
 
-    const customerDetails = await Customer.find({ phoneNumber: { $in: Array.from(candidates) } }).lean();
-    console.log('customerDetails', customerDetails);
+    const customerDetails = await Customer.find({
+      phoneNumber: { $in: Array.from(candidates) },
+    }).lean();
+    console.log("customerDetails", customerDetails);
 
     if (callRecords.length === 0) {
       return NextResponse.json(
@@ -44,7 +48,10 @@ export async function GET(request: NextRequest, ctx: any) {
 
     const latestRecord = callRecords[0] as any;
 
-    const customer = customerDetails && customerDetails.length > 0 ? customerDetails[0] as any : null;
+    const customer =
+      customerDetails && customerDetails.length > 0
+        ? (customerDetails[0] as any)
+        : null;
 
     const response = {
       transcriptSummary: latestRecord.transcriptSummary,
