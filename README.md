@@ -42,6 +42,7 @@ At minimum, configure the following environment variables (e.g., in `.env.local`
 - `TWILIO_ACCOUNT_SID` — Twilio account SID (used by workers/api when calling Twilio REST API)
 - `TWILIO_AUTH_TOKEN` — Twilio auth token (used to sign/validate webhook requests and for REST API)
 - `TWILIO_PHONE_NUMBER` — Twilio number used to place calls
+
 - `TWILIO_FORWARD_NUMBER` — Phone number to forward incoming calls to (used by webhook/incoming route)
 - `CLOUDINARY_URL` — Cloudinary connection URL (optional)
 
